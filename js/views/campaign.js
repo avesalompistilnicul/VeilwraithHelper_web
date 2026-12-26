@@ -6,7 +6,7 @@
   VW.deckSize = function (s) { return s.swaps.reduce(function (n, x) { return n + (x.in ? 1 : 0) - (x.out ? 1 : 0); }, 20); };
   VW.swapList = function (swaps, edit, from) { // from: place of the first one in the whole list
     return '<ul class="swaps">' + swaps.map(function (x, i) {
-      return "<li><span>" + (x.in ? "<b>" + esc(x.in) + "</b>" : "Removed") + (x.out ? "<small>" + (x.in ? "instead of " : "") + esc(x.out) + "</small>" : "<small>added</small>") + "</span>" +
+      return "<li><span>" + (x.in ? "<b>" + esc(x.in) + "</b>" + (VW.memText(x.in) ? "<em>" + VW.memText(x.in) + "</em>" : "") : "Removed") + (x.out ? "<small>" + (x.in ? "instead of " : "") + esc(x.out) + "</small>" : "<small>added</small>") + "</span>" +
         (edit ? '<button class="x" data-act="dropSwap" data-i="' + (i + (from || 0)) + '" aria-label="Remove this upgrade from the list">&times;</button>' : "") + "</li>";
     }).join("") + "</ul>";
   };
@@ -32,6 +32,13 @@
     return '<ol class="path">' + out + "</ol>";
   }
 
+  // What the upgraded sides do (rulebook page 4).
+  VW.upgradeNote = function (k) {
+    return '<p class="effect">' + VW.fmt(k === "actions" ?
+      "**Upgraded Action:** the same Use and Tilt as the Basic side, plus **Flip: Add 5 Power Tokens**. You can Flip each one once per game." :
+      "**Upgraded token:** 1 becomes 2, 2 becomes 3 and 3 becomes 4, so the Action under it has 1 more Power.") + "</p>";
+  };
+
   // What you can change by hand; also used by the post-game setup.
   VW.campControls = {
     ribbons: function (s) {
@@ -44,13 +51,13 @@
       return '<div class="ups">' + [["explore", "Explore", "Hunt", "hunt"], ["fight", "Fight", "Assault", "assault"], ["influence", "Influence", "Charm", "charm"]].map(function (a) {
       var up = s.actions[a[0]];
       return '<button data-act="toggleAction" data-k="' + a[0] + '" aria-pressed="' + up + '"><img src="assets/art/card-' + (up ? a[3] : a[0]) + '.webp" alt=""><span>' + (up ? a[2] : a[1]) + "<small>" + (up ? "Upgraded" : "Basic") + "</small></span></button>";
-    }).join("") + "</div>";
+    }).join("") + "</div>" + VW.upgradeNote("actions");
     },
     tokens: function (s) {
       return '<div class="ups toks">' + [1, 2, 3].map(function (n) {
       var up = s.tokens[n - 1];
       return '<button data-act="toggleToken" data-i="' + (n - 1) + '" aria-pressed="' + up + '"><i class="' + (up ? "adv" : "") + '">' + (up ? n + 1 : n) + "</i><span>Token " + n + "<small>" + (up ? "Advanced" : "Basic") + "</small></span></button>";
-    }).join("") + "</div>";
+    }).join("") + "</div>" + VW.upgradeNote("tokens");
     },
   };
 
@@ -120,12 +127,12 @@
 
   VW.actions.addSwap = function () {
     VW.openModal(function () {
-      return VW.modalHead("Add an upgrade") + VW.memPick(shown()) + '<p class="hint">Combine 3 or more only after you have won a Campaign.</p>' +
+      return VW.modalHead("Add an upgrade") + VW.memPick(shown()) +
         VW.ruleLinks(["memory-upgrade", "boxed"]) + '<div class="modal-foot"><button class="btn ink" data-act="closeModal">Cancel</button><button class="btn ink solid" data-act="saveSwap">Add</button></div>';
     });
   };
   VW.actions.saveSwap = function () {
-    var o = document.getElementById("f-out").value.trim(), i = document.getElementById("f-in").value.trim();
+    var o = document.getElementById("f-out").value.trim(), i = VW.pickedIn();
     if (!o && !i) return document.getElementById("f-out").focus();
     VW.closeModal();
     edit(function (s) { s.swaps.push({ out: o, in: i }); });

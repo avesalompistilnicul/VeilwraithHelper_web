@@ -106,35 +106,37 @@
   VW.actions.doDelete = function (el) { VW.deleteSave(el.dataset.id); VW.closeModal(); VW.go(VW.route().name === "campaign" ? "campaign" : "home"); };
 
   // ------------------------------------------------------------------ end of a game
-  // Memory pickers: what is in the deck now, and the upgrades still in the box. The ones that fit come first.
+  // Memory picker: what is in the deck now, then the upgrades still in the box, each with its text.
+  // The ones that fit the Memory going back come first.
   VW.memPick = function (s) {
-    return '<div class="two picks"><label class="field">Back to the box<select id="f-out" data-change="memOut"><option value="">Nothing</option>' + VW.deck(s).map(function (c) {
+    return '<label class="field">Back to the box<select id="f-out" data-change="memOut"><option value="">Nothing</option>' + VW.deck(s).map(function (c) {
       return '<option value="' + esc(c.name) + '">' + esc(c.name) + (c.n > 1 ? " (" + c.n + " in the deck)" : "") + "</option>";
-    }).join("") + '</select></label><label class="field">Upgrade added<select id="f-in" data-change="memIn">' + inOptions(s, "") + '</select></label></div><p class="ability" id="f-info" hidden></p>';
+    }).join("") + '</select></label><p class="hint" id="f-info" hidden></p><h4>Upgrade added</h4><p class="hint">Combine 3 or more only after you have won a Campaign.</p><div id="f-list">' + inList(s, "", "") + "</div>";
   };
-  function inOptions(s, out) {
+  function inList(s, out, was) {
     var u = VW.upgradesFor(s, out);
-    function group(label, cards) {
-      return cards.length ? '<optgroup label="' + esc(label) + '">' + cards.map(function (c) { return '<option value="' + c.name + '">' + c.name + " (Combine " + c.combine + ")</option>"; }).join("") + "</optgroup>" : "";
+    function row(name, text, side) {
+      return '<label class="pick"><input type="radio" name="f-in" value="' + esc(name) + '"' + (name === was ? " checked" : "") + "><span>" + (name || "No upgrade") + (text ? "<small>" + text + "</small>" : "") + "</span>" + (side || "") + "</label>";
     }
-    return '<option value="">Nothing</option>' + group("Fits " + out, u.fits) + group(u.fits.length ? "Other upgrades" : "Upgrades", u.other);
+    function group(label, cards) {
+      return cards.length ? "<h5>" + esc(label) + "</h5>" + cards.map(function (c) { return row(c.name, VW.fmt(c.text) + boxedNote(c), combineTag(c)); }).join("") : "";
+    }
+    return row("", "") + group("Fits " + out, u.fits) + group(u.fits.length ? "Other upgrades" : "All upgrades", u.other);
   }
+  VW.pickedIn = function () { var r = document.querySelector('[name="f-in"]:checked'); return r ? r.value : ""; };
   VW.actions.memOut = function (el) {
-    var i = document.getElementById("f-in"), was = i.value;
-    i.innerHTML = inOptions(VW.shownCampaign(), el.value);
-    i.value = was;
-    if (i.selectedIndex < 0) i.value = "";
-    VW.actions.memIn(i);
-  };
-  VW.actions.memIn = function (el) {
     var c = el.value && VW.memCard(el.value), p = document.getElementById("f-info");
+    document.getElementById("f-list").innerHTML = inList(VW.shownCampaign(), el.value, VW.pickedIn());
     p.hidden = !c;
-    p.innerHTML = c ? VW.fmt(c.text) + boxedNote(c) : "";
+    p.innerHTML = c ? VW.fmt(c.text) + " (Combine " + c.combine + ")" : "";
   };
+  function combineTag(c) { return c.combine ? '<i aria-label="Combine value ' + c.combine + '">' + VW.icon("combine") + " " + c.combine + "</i>" : ""; }
+  // What a Memory does, for the lists of upgrades. Empty for names the app doesn't know.
+  VW.memText = function (name) { var c = VW.memCard(name || ""); return c ? VW.fmt(c.text) : ""; };
   function boxedNote(c) { return c.boxed ? " <em>Boxed: " + c.boxed + ".</em>" : ""; }
   function deckList(cards) {
     return '<ul class="deck">' + cards.map(function (c) {
-      return "<li>" + (c.n ? "<b>" + c.n + "</b>" : "") + "<span>" + esc(c.name) + (c.text ? "<small>" + VW.fmt(c.text) + boxedNote(c) + "</small>" : "") + "</span>" + (c.combine ? '<i aria-label="Combine value ' + c.combine + '">' + VW.icon("combine") + " " + c.combine + "</i>" : "") + "</li>";
+      return "<li>" + (c.n ? "<b>" + c.n + "</b>" : "") + "<span>" + esc(c.name) + (c.text ? "<small>" + VW.fmt(c.text) + boxedNote(c) + "</small>" : "") + "</span>" + combineTag(c) + "</li>";
     }).join("") + '</ul><div class="modal-foot"><button class="btn ink solid" data-act="closeModal">Close</button></div>';
   }
   // Every card in the Memory deck, with what it does.

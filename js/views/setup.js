@@ -27,7 +27,7 @@
   // The cards that left and joined the Memory deck in the earlier games of the Campaign.
   function changes(c) {
     function col(title, list) {
-      return "<div><h3>" + title + "</h3>" + (list.length ? '<ul class="threats">' + list.map(function (x) { return "<li><b>" + x.n + "</b> " + VW.esc(x.name) + "</li>"; }).join("") + "</ul>" : "<p>Nothing yet</p>") + "</div>";
+      return "<div><h3>" + title + "</h3>" + (list.length ? '<ul class="threats">' + list.map(function (x) { return "<li><b>" + x.n + "</b><span>" + VW.esc(x.name) + (title === "Added" && VW.memText(x.name) ? "<small>" + VW.memText(x.name) + "</small>" : "") + "</span></li>"; }).join("") + "</ul>" : "<p>Nothing yet</p>") + "</div>";
     }
     return '<div class="changes">' + col("Removed", c.removed) + col("Added", c.added) + "</div>";
   }
@@ -43,6 +43,7 @@
       '<ol class="howto">' + s.do.map(function (x) { return "<li>" + VW.fmt(x) + "</li>"; }).join("") + "</ol>" +
       (s.threats ? '<ul class="threats">' + s.threats.map(function (t) { return "<li><b>" + t[1] + "</b> " + VW.esc(t[0]) + "</li>"; }).join("") + "</ul>" : "") +
       (s.ability ? '<p class="ability">' + VW.abilityHtml(s.ability) + "</p>" : "") +
+      (s.upgraded && s.upgraded.some(Boolean) ? VW.upgradeNote("actions") : "") + (s.tokens && s.tokens.some(Boolean) ? VW.upgradeNote("tokens") : "") +
       (s.changes ? changes(s.changes) : "") +
       (s.id === "memory" ? '<div class="btn-row"><button class="btn ink" data-act="showDeck">See the cards</button></div>' : "") +
       (s.stacks ? stacks(s.stacks, s.card) : "") + (extra || "") +
