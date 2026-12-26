@@ -22,6 +22,8 @@
     for (var v = 1; v <= n; v++) {
       var here = v === s.game.vignette && s.status === "active";
       var note = won[v] ? "Won in " + VW.rounds(won[v]) : here ? "You are here" : v < s.game.vignette ? "Played before" : "";
+      // later abilities stay hidden until you get there
+      if (s.abilities && (here || won[v]) && VW.abilityOf(s, v) !== v) note += ", ability of Vignette " + VW.abilityOf(s, v);
       if (tries[v]) note += (note ? ", " : "") + "lost " + (tries[v] === 1 ? "once" : tries[v] + " times");
       out += '<li class="' + (here ? "here" : won[v] || v < s.game.vignette ? "past" : "") + '"' + (here ? ' aria-current="step"' : "") + "><b>" + v + "</b><span>" + esc(VW.VIGNETTES[v] || "Vignette " + v) + (note ? "<small>" + note + "</small>" : "") + "</span></li>";
     }
@@ -45,6 +47,7 @@
     return '<div class="page-head"><h1>' + esc(s.name) + '</h1><button class="btn small" data-act="campOptions">Options</button></div>' +
       (active ?
         '<section class="paper now"><p class="count">' + (g.stage === "turn" ? "Round " + g.round + ", " + VW.PHASES[g.phase].name + " Phase" : "Ready to set up") + "</p><h2>" + esc(VW.vignetteName(g.vignette)) + "</h2>" +
+          (s.abilities ? "<p>" + VW.abilityText(s) + "." + (VW.canShuffle(g.vignette) ? ' <button class="link" data-act="changeAbility">Change</button>' : "") + "</p>" : "") +
           '<div class="btn-row"><button class="btn ink solid" data-act="openSave"' + id + ">" + (g.stage === "turn" ? "Continue" : g.setup ? "Continue setup" : "Set up") + "</button>" +
           (g.stage === "turn" ? '<button class="btn ink" data-act="campWon">I escaped</button><button class="btn ink" data-act="campLost">I lost</button>' : "") + "</div></section>" :
         '<section class="paper now"><h2>' + (s.status === "won" ? "You won the Campaign" : "The Campaign is lost") + "</h2><p>" +
@@ -107,18 +110,36 @@
         '<label class="field">Name<input id="f-name" type="text" maxlength="60" value="' + esc(s.name) + '" autocomplete="off"></label>' +
         (s.status === "active" ? '<label class="field">Current Vignette<select id="f-vig">' + VW.vigOptions(s.game.vignette, VW.total(s)) + '</select></label><p class="hint">Change this only to correct it. The new Vignette starts at setup.</p>' : "") +
         '<label class="check"><input type="checkbox" id="f-norib"' + (s.noRibbonRewards ? " checked" : "") + "><span>Ignore \u201cGain 1 Ribbon\u201d rewards</span></label>" +
+        (s.status === "active" && s.absolution && VW.canShuffle(s.game.vignette) ? VW.shuffleBox(s.abilities) + (s.abilities ? "" : '<p class="hint">Only this Vignette and the ones after it are shuffled.</p>') : "") +
         '<div class="btn-row"><button class="btn ink" data-act="backup" data-id="' + s.id + '">Back up</button><button class="btn ink" data-act="askDelete" data-id="' + s.id + '">Delete</button><button class="btn ink" data-act="newCampaign">New campaign</button></div>' +
         '<div class="modal-foot"><button class="btn ink" data-act="closeModal">Cancel</button><button class="btn ink solid" data-act="saveOptions">Save</button></div>';
     });
   };
   VW.actions.saveOptions = function () {
-    var name = document.getElementById("f-name").value.trim(), vig = document.getElementById("f-vig"), v = vig && Number(vig.value), no = document.getElementById("f-norib").checked;
+    var name = document.getElementById("f-name").value.trim(), vig = document.getElementById("f-vig"), v = vig && Number(vig.value), no = document.getElementById("f-norib").checked, shuf = document.getElementById("f-shuf"), mix = shuf && shuf.checked;
     VW.closeModal();
     edit(function (s) {
       if (name) s.name = name;
       s.noRibbonRewards = no;
       if (v && v !== s.game.vignette) s.game = { vignette: v, stage: "setup", setup: 0, round: 1, phase: 0 };
+      if (shuf && !mix) s.abilities = null;
+      if (mix && !s.abilities && VW.canShuffle(s.game.vignette)) s.abilities = VW.shuffleAbilities(s.game.vignette);
     });
+  };
+
+  // For tokens shuffled at the table, or to fix a mistake.
+  VW.actions.changeAbility = function () {
+    var s = shown(), v = s.game.vignette;
+    VW.openModal(function () {
+      return VW.modalHead("Change the ability", VW.vignetteName(v)) + "<p>Shuffled the tokens at the table? Pick the one you drew. The Vignette that had this ability takes the old one.</p>" +
+        '<label class="field">Uses the ability of<select id="f-abil">' + VW.vigOptions(VW.abilityOf(s, v), VW.ALL_VIGNETTES - 1) + "</select></label>" +
+        '<div class="modal-foot"><button class="btn ink" data-act="closeModal">Cancel</button><button class="btn ink solid" data-act="saveAbility">Save</button></div>';
+    });
+  };
+  VW.actions.saveAbility = function () {
+    var n = Number(document.getElementById("f-abil").value);
+    VW.closeModal();
+    edit(function (s) { VW.setAbility(s, s.game.vignette, n); });
   };
 
   VW.actions.askUndo = function () {

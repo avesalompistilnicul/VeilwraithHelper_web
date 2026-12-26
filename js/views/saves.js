@@ -6,7 +6,15 @@
   VW.playing = function () {
     var s = VW.current();
     if (!s) return "";
-    return '<p class="playing">' + esc(VW.vignetteName(s.game.vignette)) + (s.type === "campaign" ? ' <a href="#campaign">' + esc(s.name) + "</a>" : " <span>Single Vignette</span>") + "</p>";
+    return '<p class="playing">' + esc(VW.vignetteName(s.game.vignette)) + (s.type === "campaign" ? ' <a href="#campaign">' + esc(s.name) + "</a>" : " <span>Single Vignette</span>") + (s.abilities ? "<br>" + VW.abilityText(s) : "") + "</p>";
+  };
+
+  VW.abilityText = function (s) {
+    var v = s.game.vignette, n = VW.abilityOf(s, v);
+    return n === v ? "Uses its own ability" : "Uses the ability of " + esc(VW.vignetteName(n));
+  };
+  VW.shuffleBox = function (on, hidden) {
+    return '<label class="check" id="f-shufbox"' + (hidden ? " hidden" : "") + '><input type="checkbox" id="f-shuf"' + (on ? " checked" : "") + "><span>Shuffle the Vignette abilities<small>Vignettes 1 to 19 swap their special rules. The order you play them in stays the same.</small></span></label>";
   };
 
   // ------------------------------------------------------------------ new games
@@ -23,6 +31,8 @@
   VW.actions.absToggle = function (el) {
     var sel = document.getElementById("f-vig"), v = Number(sel.value), max = el.checked ? VW.ALL_VIGNETTES : VW.BASE_VIGNETTES;
     sel.innerHTML = vigOptions(Math.min(v, max), max);
+    var shuf = document.getElementById("f-shufbox");
+    if (shuf) shuf.hidden = !el.checked;
   };
   function val(id) { var e = document.getElementById(id); return e.type === "checkbox" ? e.checked : e.value; }
   function foot(act, label, attrs) {
@@ -56,7 +66,7 @@
     return VW.modalHead("New campaign") +
       (won ? '<p class="what">You won your last Campaign, so this one starts with 1 Ribbon fewer and without Ribbon rewards.</p>' : "") +
       '<label class="field">Name<input id="f-name" type="text" maxlength="60" value="Campaign ' + n + '" autocomplete="off"></label>' +
-      absolutionBox(from && from.absolution) +
+      absolutionBox(from && from.absolution) + VW.shuffleBox(from && from.abilities, !(from && from.absolution)) +
       '<div class="two rib"><label class="field">Ribbons<select id="f-rib">' + opts + "</select></label>" +
       '<label class="field">Start at<select id="f-vig">' + vigOptions(1, from && from.absolution ? VW.ALL_VIGNETTES : VW.BASE_VIGNETTES) + "</select></label></div>" +
       '<label class="check"><input type="checkbox" id="f-norib"' + (won || (from && from.noRibbonRewards) ? " checked" : "") + "><span>Ignore \u201cGain 1 Ribbon\u201d rewards<small>For every Campaign after your first win</small></span></label>" +
@@ -69,7 +79,8 @@
   };
   VW.actions.createCampaign = function () {
     var v = Number(val("f-vig")), r = Number(val("f-rib"));
-    start({ type: "campaign", name: val("f-name").trim(), absolution: val("f-abs"), start: v, ribbons: r, startRibbons: r, noRibbonRewards: val("f-norib"), game: { vignette: v } });
+    start({ type: "campaign", name: val("f-name").trim(), absolution: val("f-abs"), start: v, ribbons: r, startRibbons: r, noRibbonRewards: val("f-norib"),
+      abilities: val("f-abs") && val("f-shuf") && VW.canShuffle(v) ? VW.shuffleAbilities(v) : null, game: { vignette: v } });
     VW.go("campaign");
   };
 

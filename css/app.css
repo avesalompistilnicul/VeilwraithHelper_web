@@ -242,3 +242,4 @@ textarea { background: var(--veil); color: var(--silver); border-color: var(--mi
 @media (max-width: 480px) { .nav a { font-size: 14px; } .modal .two:has(input) { grid-template-columns: 1fr; } }
 @media (max-width: 359px) { .nav a { font-size: 12.5px; } }
 .two.rib { grid-template-columns: 96px 1fr !important; }
+.link { min-height: 44px; padding: 0 6px; border: 0; background: none; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }

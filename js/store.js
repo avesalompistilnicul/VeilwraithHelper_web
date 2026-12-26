@@ -39,6 +39,7 @@ window.VW = window.VW || {};
     o.actions = { explore: !!a.explore, fight: !!a.fight, influence: !!a.influence };
     o.tokens = [!!t[0], !!t[1], !!t[2]];
     o.swaps = list(s.swaps).slice(0, 200).map(function (x) { x = obj(x); return { out: str(x.out, 60), in: str(x.in, 60) }; });
+    o.abilities = o.absolution ? cleanAbilities(s.abilities) : null;
     o.notes = str(s.notes, 5000);
     o.log = list(s.log).slice(0, 1000).map(function (x) {
       x = obj(x);
@@ -48,6 +49,36 @@ window.VW = window.VW || {};
     return o;
   }
   VW.cleanSave = cleanSave;
+
+  // ---- shuffled Vignette abilities (Absolution): abilities[v - 1] is the Vignette whose ability
+  // Vignette v uses. Only the first 19 are shuffled; Vignette 20 always keeps its own.
+  var SHUFFLED = VW.ALL_VIGNETTES - 1;
+  function cleanAbilities(a) {
+    a = list(a);
+    var seen = {};
+    var ok = a.length === SHUFFLED && a.every(function (n) { var good = Number.isInteger(n) && n >= 1 && n <= SHUFFLED && !seen[n]; seen[n] = true; return good; });
+    return ok ? a.slice() : null;
+  }
+  function random(n) { // 0 to n - 1, every number equally likely
+    var a = new Uint32Array(1), top = Math.floor(4294967296 / n) * n;
+    do crypto.getRandomValues(a); while (a[0] >= top);
+    return a[0] % n;
+  }
+  // from: the first Vignette to shuffle. Earlier ones keep their own ability.
+  VW.shuffleAbilities = function (from) {
+    var a = [], i, j, t;
+    for (i = 1; i <= SHUFFLED; i++) a.push(i);
+    for (i = SHUFFLED - 1; i >= from; i--) { j = from - 1 + random(i - from + 2); t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  };
+  VW.canShuffle = function (v) { return v <= SHUFFLED; };
+  // The Vignette whose ability is used in Vignette v, or 0 when nothing is shuffled.
+  VW.abilityOf = function (s, v) { return s && s.abilities ? s.abilities[v - 1] || v : 0; };
+  // Give Vignette v the ability of Vignette n. The Vignette that had it takes v's old one.
+  VW.setAbility = function (s, v, n) {
+    var a = s.abilities, k = a.indexOf(n), old = a[v - 1];
+    a[k] = old; a[v - 1] = n;
+  };
 
   function newId() {
     var a = new Uint32Array(3);

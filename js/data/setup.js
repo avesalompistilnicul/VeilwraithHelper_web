@@ -61,6 +61,11 @@ VW.setupSteps = function (save) {
     if (s.id === "vignette") {
       o.title = VW.vignetteName(v);
       o.do = ["Take **Vignette " + v + "** and put it where you can see it. It lists the Threats at the top and the Foes at the bottom.", s.do[2]];
+      var ab = VW.abilityOf(save, v);
+      if (ab && ab !== v) {
+        o.do[1] = "Ignore the special ability printed on it. Use the ability of **" + VW.vignetteName(ab) + "** instead, and put that ability token next to the Vignette.";
+        o.tip = "Your Campaign has shuffled abilities. " + s.tip;
+      } else if (ab) o.do[1] = "Read its special ability. In this Campaign it keeps its own.";
       if (v !== 2) o.art = null;
       o.rules = ["setup-vignette-ability"];
     }
