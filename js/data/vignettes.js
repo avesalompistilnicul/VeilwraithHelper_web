@@ -25,6 +25,11 @@ VW.CARDS = {
     foes: [["Lantern Bearer", [3, 4]]],
     ability: ["Gaia", "**Defeat:** Upgrade 1 Action."],
     verse: ["At the heart of the forest there reaches no light", "But two blinking lanterns gleaming madly in sight"] },
+  5: { name: "Forlorn Village", explore: 7,
+    threats: [["Eremite", 2], ["Fighter", 4], ["Goblin", 4], ["Healer", 3], ["Hobgoblin", 3], ["Nymph", 2], ["Seraph", 4]],
+    foes: [["Succubus", [3, 5]], ["Incubus", [4]]],
+    ability: ["Benefaction", "**Defeat:** Gain 1 Ribbon."],
+    verse: ["Atonement for the lives they have drained", "Moulds the shades of their unbearable pain"] },
 };
 Object.keys(VW.CARDS).forEach(function (v) { VW.VIGNETTES[v] = VW.CARDS[v].name; });
 
