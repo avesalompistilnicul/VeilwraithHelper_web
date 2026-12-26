@@ -23,11 +23,10 @@
     return '<div class="page-head"><h1>Rulebook</h1>' + (back ? '<a class="btn small" href="#' + VW.esc(VW.lastRoute) + '">Back to ' + VW.navLabel(VW.lastRoute.split("/")[0]) + "</a>" : "") + "</div>" +
       '<input class="search" type="search" placeholder="Search the rulebook" aria-label="Search the rulebook" value="' + VW.esc(query) + '" data-input="manualQuery" autocomplete="off">' +
       '<div id="hits" class="hits">' + hits() + "</div>" +
+      '<p class="pdf"><a class="btn small" href="' + encodeURI(VW.BOOK.pdf) + '" target="_blank" rel="noopener">Open PDF</a></p>' +
       '<div class="mnav">' + go(p - 1, "Previous page", "&larr;") + '<select data-change="manualPage" aria-label="Page">' + opts + "</select>" + go(p + 1, "Next page", "&rarr;") +
       '<span class="zoom"><button class="btn small" data-act="zoom" data-d="-50" aria-label="Zoom out">&minus;</button><span id="zoom">' + zoom + '%</span><button class="btn small" data-act="zoom" data-d="50" aria-label="Zoom in">+</button></span></div>' +
-      '<div class="page-wrap"><img id="page-img" style="width:' + zoom + '%" src="assets/manual/p' + (p < 10 ? "0" : "") + p + '.webp" alt="Rulebook page ' + p + '"></div>' +
-      // the PDF stays on the computer, so the online copy has no link to it
-      (/\.github\.io$/.test(location.hostname) ? "" : '<p class="pdf"><a href="' + encodeURI(VW.BOOK.pdf) + '" target="_blank" rel="noopener">Open the original PDF</a></p>');
+      '<div class="page-wrap"><img id="page-img" style="width:' + zoom + '%" src="assets/manual/p' + (p < 10 ? "0" : "") + p + '.webp" alt="Rulebook page ' + p + '"></div>';
   };
   VW.actions.manualPage = function (el) { VW.go("manual/" + el.value); };
   VW.actions.manualQuery = function (el) { query = el.value; document.getElementById("hits").innerHTML = hits(); };

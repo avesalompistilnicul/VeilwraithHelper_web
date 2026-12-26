@@ -163,7 +163,7 @@ mark { background: var(--silver); color: var(--ink); }
 .zoom { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 18px; }
 .page-wrap { overflow: auto; -webkit-overflow-scrolling: touch; }
 .page-wrap img { display: block; }
-.pdf { text-align: center; margin: 16px 0; }
+.pdf { margin: 12px 0 0; }
 
 /* ---------- pop-ups */
 .modal { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: calc(env(safe-area-inset-top, 0px) + 12px) 12px calc(var(--safe-b) + 12px); background: rgba(5, 4, 5, .82); }
