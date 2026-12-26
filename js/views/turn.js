@@ -12,8 +12,12 @@
   function line(x) { return '<li><button data-act="howto" data-k="' + x[0] + '"><span>' + VW.esc(x[1]) + "</span></button></li>"; }
 
   VW.views.turn = function () {
-    var s = VW.state, i = Math.min(s.phase, 4), p = VW.PHASES[i], first = s.round === 1 && i === 0;
-    return '<div class="page-head"><h1>Round ' + s.round + '</h1><button class="btn small" data-act="newGame">New game</button></div>' +
+    var save = VW.current(), s = VW.game(), i = s.phase, p = VW.PHASES[i], first = s.round === 1 && i === 0;
+    if (save && s.stage === "done") return VW.doneHtml(save);
+    if (save && s.stage === "setup") {
+      return '<div class="page-head"><h1>Turn</h1></div>' + VW.playing() + '<p>You haven\u2019t finished setting up this Vignette.</p><div class="btn-row"><a class="btn solid" href="#setup">Continue setup</a><button class="btn" data-act="startGame">Start round 1</button></div>';
+    }
+    return '<div class="page-head"><h1>Round ' + s.round + '</h1><button class="btn small" data-act="restart">Restart</button></div>' + VW.playing() +
       '<div class="phases">' + VW.PHASES.map(function (x, k) {
         return '<button data-act="phase" data-i="' + k + '"' + (k === i ? ' class="on" aria-current="step"' : "") + "><b>" + (k + 1) + "</b><span>" + x.name + "</span></button>";
       }).join("") + "</div>" +
@@ -23,21 +27,22 @@
       (p.when ? '<h3>When this happens</h3><ul class="when">' + p.when.map(line).join("") + "</ul>" : "") + "</section>" +
       '<div class="pager">' + (first ? "<span></span>" : '<button class="btn" data-act="phaseBack">Back</button>') +
       '<button class="btn solid" data-act="phaseNext">' + (i === 4 ? "Start round " + (s.round + 1) : "Next: " + VW.PHASES[i + 1].name) + "</button></div>" +
-      '<div class="game-end">' + VW.howtoBtn("won", "I escaped", "btn small") + VW.howtoBtn("lost", "I lost", "btn small") + "</div>";
+      '<div class="game-end">' + (save ? '<button class="btn small" data-act="won">I escaped</button><button class="btn small" data-act="lost">I lost</button>'
+        : VW.howtoBtn("won", "I escaped", "btn small") + VW.howtoBtn("lost", "I lost", "btn small")) + "</div>";
   };
 
   function move(round, phase) {
-    VW.state.round = round; VW.state.phase = phase; VW.save(); VW.render(); window.scrollTo(0, 0);
+    var g = VW.game(); g.round = round; g.phase = phase; g.stage = "turn"; VW.save(); VW.render(); window.scrollTo(0, 0);
   }
-  VW.actions.phase = function (el) { move(VW.state.round, Number(el.dataset.i)); };
-  VW.actions.phaseNext = function () { var s = VW.state; if (s.phase >= 4) move(s.round + 1, 0); else move(s.round, s.phase + 1); };
-  VW.actions.phaseBack = function () { var s = VW.state; if (s.phase > 0) move(s.round, s.phase - 1); else if (s.round > 1) move(s.round - 1, 4); };
-  VW.actions.newGame = function () {
+  VW.actions.phase = function (el) { move(VW.game().round, Number(el.dataset.i)); };
+  VW.actions.phaseNext = function () { var s = VW.game(); if (s.phase >= 4) move(s.round + 1, 0); else move(s.round, s.phase + 1); };
+  VW.actions.phaseBack = function () { var s = VW.game(); if (s.phase > 0) move(s.round, s.phase - 1); else if (s.round > 1) move(s.round - 1, 4); };
+  VW.actions.restart = function () {
     VW.openModal(function () {
-      return VW.modalHead("Start a new game?") + "<p>The round counter goes back to 1.</p>" +
-        '<div class="btn-row"><button class="btn ink solid" data-act="newGameSetup">Go to setup</button><button class="btn ink" data-act="newGameTurn">Go to round 1</button><button class="btn ink" data-act="closeModal">Cancel</button></div>';
+      return VW.modalHead("Restart this game?") + "<p>The round counter goes back to 1." + (VW.current() && VW.current().type === "campaign" ? " You don\u2019t lose a Ribbon." : "") + "</p>" +
+        '<div class="btn-row"><button class="btn ink solid" data-act="restartSetup">Go to setup</button><button class="btn ink" data-act="restartTurn">Go to round 1</button><button class="btn ink" data-act="closeModal">Cancel</button></div>';
     });
   };
-  VW.actions.newGameSetup = function () { VW.closeModal(); VW.state = { setup: 0, round: 1, phase: 0 }; VW.save(); VW.go("setup"); };
-  VW.actions.newGameTurn = function () { VW.closeModal(); move(1, 0); };
+  VW.actions.restartSetup = function () { VW.closeModal(); var g = VW.game(); g.stage = "setup"; g.setup = 0; g.round = 1; g.phase = 0; VW.save(); VW.go("setup"); };
+  VW.actions.restartTurn = function () { VW.closeModal(); move(1, 0); };
 })();

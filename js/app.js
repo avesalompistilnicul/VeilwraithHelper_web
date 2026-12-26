@@ -1,29 +1,18 @@
-// App shell: saved place, hash router, bottom navigation and event dispatch.
+// App shell: hash router, bottom navigation and event dispatch.
 // Views register in VW.views (functions returning HTML) and their buttons in VW.actions.
 window.VW = window.VW || {};
 VW.views = VW.views || {};
 VW.actions = VW.actions || {};
 
 (function () {
-  var KEY = "veilwraith.v1";
   var NAV = [
     { route: "home", label: "Home", ico: "portal" },
+    { route: "campaign", label: "Campaign", ico: "boost" },
     { route: "setup", label: "Setup", ico: "explore" },
     { route: "turn", label: "Turn", ico: "influence" },
     { route: "rules", label: "Rules", ico: "key" },
     { route: "manual", label: "Rulebook", ico: "memory" },
   ];
-
-  // Only your place in the guides is remembered: setup step, round and Phase.
-  VW.state = { setup: 0, round: 1, phase: 0 };
-  try {
-    var saved = JSON.parse(localStorage.getItem(KEY) || "{}");
-    Object.keys(VW.state).forEach(function (k) { if (Number.isInteger(saved[k]) && saved[k] >= 0) VW.state[k] = saved[k]; });
-  } catch (e) { /* storage unavailable: start fresh */ }
-  VW.state.round = Math.max(1, VW.state.round);
-  VW.save = function () {
-    try { localStorage.setItem(KEY, JSON.stringify(VW.state)); } catch (e) { /* keep playing without saving */ }
-  };
 
   VW.route = function () {
     var h = (location.hash || "#home").slice(1).split("/");
