@@ -8,6 +8,12 @@
     if (!s) return "";
     return '<p class="playing">' + esc(VW.vignetteName(s.game.vignette)) + (s.type === "campaign" ? ' <a href="#campaign">' + esc(s.name) + "</a>" : " <span>Single Vignette</span>") + (s.abilities ? "<br>" + VW.abilityText(s) : "") + "</p>";
   };
+  VW.abilityHtml = function (a) { return "<b>" + esc(a[0]) + ".</b> " + VW.fmt(a[1]); };
+  // The special ability in force and the Portal value, shown during play.
+  VW.inForce = function () {
+    var s = VW.current(), v = s && s.game.vignette, card = VW.CARDS[v], rule = s && VW.CARDS[VW.abilityOf(s, v) || v];
+    return card || rule ? '<p class="inforce">' + (rule ? VW.abilityHtml(rule.ability) : "") + (card ? " <span>Portal: Explore " + VW.icon("explore-up") + " <b>" + card.explore + "</b></span>" : "") + "</p>" : "";
+  };
 
   VW.abilityText = function (s) {
     var v = s.game.vignette, n = VW.abilityOf(s, v);

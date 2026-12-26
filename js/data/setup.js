@@ -37,7 +37,7 @@ VW.SETUP = [
 // The steps for the game being played: the general ones, adjusted to the saved game.
 VW.setupSteps = function (save) {
   if (!save) return VW.SETUP;
-  var v = save.game.vignette, camp = save.type === "campaign", steps = [];
+  var v = save.game.vignette, card = VW.CARDS[v], camp = save.type === "campaign", steps = [];
   if (v > 1 && (!camp || (save.start === v && !save.log.length))) {
     steps.push({ title: "Prepare for Vignette " + v,
       do: ["Upgrade your Memory deck **" + (v - 1) + (v === 2 ? " time" : " times") + "**, once for each earlier Vignette.", "Apply the \u201cDefeat:\u201d benefits and penalties of those earlier Vignettes."],
@@ -59,15 +59,29 @@ VW.setupSteps = function (save) {
       o.swaps = save.swaps;
     }
     if (s.id === "vignette") {
+      var ab = VW.abilityOf(save, v), own = !ab || ab === v, rule = VW.CARDS[ab || v];
       o.title = VW.vignetteName(v);
-      o.do = ["Take **Vignette " + v + "** and put it where you can see it. It lists the Threats at the top and the Foes at the bottom.", s.do[2]];
-      var ab = VW.abilityOf(save, v);
-      if (ab && ab !== v) {
-        o.do[1] = "Ignore the special ability printed on it. Use the ability of **" + VW.vignetteName(ab) + "** instead, and put that ability token next to the Vignette.";
-        o.tip = "Your Campaign has shuffled abilities. " + s.tip;
-      } else if (ab) o.do[1] = "Read its special ability. In this Campaign it keeps its own.";
+      o.do = ["Take **Vignette " + v + "** and put it where you can see it." + (card ? "" : " It lists the Threats at the top and the Foes at the bottom.")];
+      o.do.push(own ? "Read its special ability" + (ab ? ", which it keeps in this Campaign." : card ? "." : ", if it has one.") :
+        "Ignore the special ability printed on it. Use the ability of **" + VW.vignetteName(ab) + "** instead, and put that ability token next to the Vignette.");
+      if (rule) o.ability = rule.ability;
+      if (card) { o.verse = card.verse; o.tip = "You need Explore {explore-up} **" + card.explore + "** to beat the Portal at the end."; }
       if (v !== 2) o.art = null;
       o.rules = ["setup-vignette-ability"];
+    }
+    if (card && s.stacks) {
+      o.card = card;
+      if (v !== 2) o.more = null;
+      if (s.stacks === "f") {
+        o.do = card.foes.map(function (f) {
+          return f[1].length === 1 ? "Put **" + f[0] + "** face-down on **Stack " + f[1][0] + "**." :
+            "Shuffle the " + f[1].length + " **" + f[0] + "** cards. Without looking, put one face-down on each of **Stacks " + f[1].slice(0, -1).join(", ") + " and " + f[1][f[1].length - 1] + "**.";
+        }).concat("Put the other Foes back in the box.");
+      }
+      if (s.stacks === "t") {
+        o.threats = card.threats;
+        o.do = ["Gather these **" + card.threats.reduce(function (n, t) { return n + t[1]; }, 0) + " Threats**. If you have more copies of one, shuffle them, deal the number you need face-down and put the rest away without looking.", s.do[2], s.do[3]];
+      }
     }
     if (s.id === "ribbons") {
       if (camp) {

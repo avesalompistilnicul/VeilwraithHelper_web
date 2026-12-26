@@ -17,7 +17,7 @@
     if (save && s.stage === "setup") {
       return '<div class="page-head"><h1>Turn</h1></div>' + VW.playing() + '<p>You haven\u2019t finished setting up this Vignette.</p><div class="btn-row"><a class="btn solid" href="#setup">Continue setup</a><button class="btn" data-act="startGame">Start round 1</button></div>';
     }
-    return '<div class="page-head"><h1>Round ' + s.round + '</h1><button class="btn small" data-act="restart">Restart</button></div>' + VW.playing() +
+    return '<div class="page-head"><h1>Round ' + s.round + '</h1><button class="btn small" data-act="restart">Restart</button></div>' + VW.playing() + VW.inForce() +
       '<div class="phases">' + VW.PHASES.map(function (x, k) {
         return '<button data-act="phase" data-i="' + k + '"' + (k === i ? ' class="on" aria-current="step"' : "") + "><b>" + (k + 1) + "</b><span>" + x.name + "</span></button>";
       }).join("") + "</div>" +

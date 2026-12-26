@@ -1,17 +1,19 @@
 // Setup tab: one step per page, with Back and Next, plus the rulebook's table layout.
 (function () {
-  // The five Stacks as small piles: K = Key, F = Foe (Nesting Woods as the example), then Threats.
-  function stacks(mode) {
-    var foe = { 2: 1, 3: 1, 4: 1 }, out = "";
+  // The five Stacks as small piles: a Key, then Foes, then Threats up to six cards.
+  // Uses the Vignette being set up, or Nesting Woods as the example when its card isn't known.
+  function stacks(mode, card) {
+    var foes = VW.stackFoes(card || VW.CARDS[2]), names = [], out = "", ex = card ? "" : "Example: Vignette 2. ";
     for (var i = 1; i <= 5; i++) {
-      var c = ['<i class="k">' + VW.icon("key") + "</i>"];
-      if (mode !== "k" && foe[i]) c.push('<i class="f">Foe</i>');
+      var c = ['<i class="k">' + VW.icon("key") + "</i>"], f = foes[i] || [];
+      if (mode !== "k") f.forEach(function () { c.push('<i class="f">Foe</i>'); });
+      if (f.length) names.push(i);
       if (mode === "t" || mode === "d") while (c.length < 6) c.push("<i></i>");
       out += '<div class="stack"><div class="pile">' + c.join("") + "</div><b>" + i + "</b></div>";
     }
-    return '<figure class="stacks' + (mode === "d" ? " done" : "") + '"><div class="stack-row">' + out + "</div><figcaption>" +
-      (mode === "k" ? "One Key in each Stack" : mode === "f" ? "Example: Vignette 2 puts Foes on Stacks 2, 3 and 4" :
-        mode === "t" ? "Example: Vignette 2, filled up to six cards each" : "Stack 1 ends up on top, Stack 5 at the bottom") + "</figcaption></figure>";
+    var where = names.length > 1 ? "Stacks " + names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : "Stack " + names[0];
+    return '<figure class="stacks"><div class="stack-row">' + out + "</div><figcaption>" +
+      (mode === "k" ? "One Key in each Stack" : mode === "f" ? ex + "Foes go on " + where : mode === "t" ? ex + "Every Stack has six cards" : "Stack 1 ends up on top, Stack 5 at the bottom") + "</figcaption></figure>";
   }
 
   function art(s) {
@@ -30,10 +32,12 @@
       '<div class="dots">' + steps.map(function (x, k) {
         return '<button data-act="setupStep" data-i="' + k + '" class="' + (k === i ? "on" : k < i ? "past" : "") + '" aria-label="Step ' + (k + 1) + ": " + VW.esc(x.title) + '"' + (k === i ? ' aria-current="step"' : "") + "><span></span></button>";
       }).join("") + "</div>" +
-      '<article class="paper step"><p class="count">Step ' + (i + 1) + " of " + n + "</p><h2>" + VW.esc(s.title) + "</h2>" + art(s) +
+      '<article class="paper step"><p class="count">Step ' + (i + 1) + " of " + n + "</p><h2>" + VW.esc(s.title) + "</h2>" + (s.verse ? '<p class="verse">' + s.verse.map(VW.esc).join("<br>") + "</p>" : "") + art(s) +
       '<ol class="howto">' + s.do.map(function (x) { return "<li>" + VW.fmt(x) + "</li>"; }).join("") + "</ol>" +
+      (s.threats ? '<ul class="threats">' + s.threats.map(function (t) { return "<li><b>" + t[1] + "</b> " + VW.esc(t[0]) + "</li>"; }).join("") + "</ul>" : "") +
+      (s.ability ? '<p class="ability">' + VW.abilityHtml(s.ability) + "</p>" : "") +
       (s.swaps && s.swaps.length ? "<h3>Your upgrades</h3>" + VW.swapList(s.swaps) : "") +
-      (s.stacks ? stacks(s.stacks) : "") +
+      (s.stacks ? stacks(s.stacks, s.card) : "") +
       (s.tip ? '<p class="note">' + VW.fmt(s.tip) + "</p>" : "") +
       (s.more ? '<div class="btn-row">' + s.more.map(function (k) { return VW.howtoBtn(k, null, "btn ink"); }).join("") + "</div>" : "") +
       VW.ruleLinks(s.rules) + "</article>" +
