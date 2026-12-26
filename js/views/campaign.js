@@ -16,6 +16,8 @@
     return c && c.type === "campaign" ? c : VW.saves().find(function (s) { return s.type === "campaign"; }) || null;
   }
 
+  VW.shownCampaign = shown;
+
   function path(s) {
     var won = {}, tries = {}, out = "", n = VW.total(s);
     s.log.forEach(function (l) { if (l.result === "won") won[l.v] = l.round; else tries[l.v] = (tries[l.v] || 0) + 1; });
@@ -73,7 +75,7 @@
       '<section class="block"><h2>Vignettes</h2>' + path(s) + "</section>" +
 
       '<section class="block"><h2>Memory deck</h2><p>' + VW.deckSize(s) + " cards" + (s.swaps.length ? "" : ", all Basic so far") + ".</p>" + (s.swaps.length ? VW.swapList(s.swaps, true) : "") +
-      '<div class="btn-row"><button class="btn small" data-act="addSwap">Add an upgrade</button></div></section>' +
+      '<div class="btn-row"><button class="btn small" data-act="showDeck">See all cards</button><button class="btn small" data-act="addSwap">Add an upgrade</button></div></section>' +
 
       '<section class="block"><h2>Actions and tokens</h2><p>Tap one to change its side.</p>' + VW.campControls.actions(s) + VW.campControls.tokens(s) + "</section>" +
 
@@ -118,7 +120,7 @@
 
   VW.actions.addSwap = function () {
     VW.openModal(function () {
-      return VW.modalHead("Add an upgrade") + '<div class="two">' + VW.memInput("f-out", "Back to the box") + VW.memInput("f-in", "Upgrade added") + "</div>" + VW.memList() +
+      return VW.modalHead("Add an upgrade") + '<div class="two">' + VW.memOut(shown()) + VW.memIn() + "</div>" +
         VW.ruleLinks(["memory-upgrade", "boxed"]) + '<div class="modal-foot"><button class="btn ink" data-act="closeModal">Cancel</button><button class="btn ink solid" data-act="saveSwap">Add</button></div>';
     });
   };

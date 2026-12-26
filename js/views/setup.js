@@ -36,6 +36,7 @@
       (s.threats ? '<ul class="threats">' + s.threats.map(function (t) { return "<li><b>" + t[1] + "</b> " + VW.esc(t[0]) + "</li>"; }).join("") + "</ul>" : "") +
       (s.ability ? '<p class="ability">' + VW.abilityHtml(s.ability) + "</p>" : "") +
       (s.swaps && s.swaps.length ? "<h3>Your upgrades</h3>" + VW.swapList(s.swaps) : "") +
+      (s.id === "memory" ? '<div class="btn-row"><button class="btn ink" data-act="showDeck">See the cards</button></div>' : "") +
       (s.stacks ? stacks(s.stacks, s.card) : "") + (extra || "") +
       (s.tip ? '<p class="note">' + VW.fmt(s.tip) + "</p>" : "") +
       (s.more ? '<div class="btn-row">' + s.more.map(function (k) { return VW.howtoBtn(k, null, "btn ink"); }).join("") + "</div>" : "") +

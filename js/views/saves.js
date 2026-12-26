@@ -106,9 +106,26 @@
   VW.actions.doDelete = function (el) { VW.deleteSave(el.dataset.id); VW.closeModal(); VW.go(VW.route().name === "campaign" ? "campaign" : "home"); };
 
   // ------------------------------------------------------------------ end of a game
-  function memInput(id, label) { return '<label class="field">' + label + '<input id="' + id + '" type="text" maxlength="60" list="mems" autocomplete="off" placeholder="Memory of\u2026"></label>'; }
-  VW.memList = function () { return '<datalist id="mems">' + VW.MEMORIES.map(function (m) { return '<option value="' + m + '">'; }).join("") + "</datalist>"; };
-  VW.memInput = memInput;
+  // Memory pickers: what is in the deck now, and the upgrades known by name (others can be typed).
+  VW.memOut = function (s) {
+    return '<label class="field">Back to the box<select id="f-out"><option value="">Nothing</option>' + VW.deck(s).map(function (c) {
+      return '<option value="' + esc(c.name) + '">' + esc(c.name) + (c.n > 1 ? " (" + c.n + " in the deck)" : "") + "</option>";
+    }).join("") + "</select></label>";
+  };
+  VW.memIn = function () {
+    return '<label class="field">Upgrade added<input id="f-in" type="text" maxlength="60" list="mems" autocomplete="off" placeholder="Memory of\u2026"></label><datalist id="mems">' +
+      VW.UPGRADES.map(function (m) { return '<option value="' + m + '">'; }).join("") + "</datalist>";
+  };
+  // Every card in the Memory deck, with what it does.
+  VW.actions.showDeck = function () {
+    var s = VW.route().name === "campaign" ? VW.shownCampaign() : VW.current(), camp = s && s.type === "campaign" ? s : null, cards = VW.deck(camp);
+    VW.openModal(function () {
+      return VW.modalHead(camp ? "Your Memory deck" : "Basic Memories", cards.reduce(function (n, c) { return n + c.n; }, 0) + " cards") +
+        '<ul class="deck">' + cards.map(function (c) {
+          return "<li><b>" + c.n + "</b><span>" + esc(c.name) + (c.text ? "<small>" + VW.fmt(c.text) + "</small>" : "") + "</span>" + (c.combine ? '<i aria-label="Combine value ' + c.combine + '">' + VW.icon("combine") + " " + c.combine + "</i>" : "") + "</li>";
+        }).join("") + '</ul><div class="modal-foot"><button class="btn ink solid" data-act="closeModal">Close</button></div>';
+    });
+  };
 
   function box(id, label, small, off) { return '<label class="check' + (off ? " off" : "") + '"><input type="checkbox" id="' + id + '"' + (off ? " disabled" : "") + "><span>" + label + (small ? "<small>" + small + "</small>" : "") + "</span></label>"; }
 

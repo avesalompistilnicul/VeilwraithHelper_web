@@ -12,7 +12,7 @@ VW.SETUP = [
   { title: "Power Tokens", art: ["power-token"],
     do: ["Put the Power Tokens within reach, outside your Play Area."], rules: ["token-limit"] },
   { id: "memory", title: "Memory deck", art: ["card-memory"],
-    do: ["Take the **20 Basic Memories**. If you are continuing a Campaign, take your own upgraded deck instead.", "Shuffle it and put it face-down in front of you."],
+    do: ["Take the **20 Basic Memories**, 2 of each. If you are continuing a Campaign, take your own upgraded deck instead.", "Shuffle it and put it face-down in front of you."],
     tip: "Don\u2019t draw a starting hand. Your first Memory comes in the first Draw Phase.", rules: ["setup-memory", "removed-return"] },
   { id: "vignette", title: "Vignette", art: ["card-vignette"], wide: true,
     do: ["Take the Vignette you are going to play. In a Campaign, start with number 1 and go in order.", "Put it where you can see it. It lists the Threats at the top and the Foes at the bottom.", "Read its special ability, if it has one."],
