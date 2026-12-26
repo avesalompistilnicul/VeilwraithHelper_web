@@ -27,7 +27,7 @@ VW.actions = VW.actions || {};
     main.innerHTML = VW.views[r.name](r.args);
     main.className = "view-" + r.name;
     document.getElementById("nav").innerHTML = NAV.map(function (n) {
-      return '<a href="#' + n.route + '"' + (r.name === n.route ? ' class="on" aria-current="page"' : "") + ">" + VW.icon(n.ico) + "<span>" + n.label + "</span></a>";
+      return '<a href="#' + n.route + '"' + ((r.name === "post" ? "campaign" : r.name) === n.route ? ' class="on" aria-current="page"' : "") + ">" + VW.icon(n.ico) + "<span>" + n.label + "</span></a>";
     }).join("");
   };
   VW.navLabel = function (route) {

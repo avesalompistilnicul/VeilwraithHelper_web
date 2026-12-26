@@ -4,10 +4,10 @@
   var esc = VW.esc;
 
   VW.deckSize = function (s) { return s.swaps.reduce(function (n, x) { return n + (x.in ? 1 : 0) - (x.out ? 1 : 0); }, 20); };
-  VW.swapList = function (swaps, edit) {
+  VW.swapList = function (swaps, edit, from) { // from: place of the first one in the whole list
     return '<ul class="swaps">' + swaps.map(function (x, i) {
       return "<li><span>" + (x.in ? "<b>" + esc(x.in) + "</b>" : "Removed") + (x.out ? "<small>" + (x.in ? "instead of " : "") + esc(x.out) + "</small>" : "<small>added</small>") + "</span>" +
-        (edit ? '<button class="x" data-act="dropSwap" data-i="' + i + '" aria-label="Remove this upgrade from the list">&times;</button>' : "") + "</li>";
+        (edit ? '<button class="x" data-act="dropSwap" data-i="' + (i + (from || 0)) + '" aria-label="Remove this upgrade from the list">&times;</button>' : "") + "</li>";
     }).join("") + "</ul>";
   };
 
@@ -30,40 +30,52 @@
     return '<ol class="path">' + out + "</ol>";
   }
 
+  // What you can change by hand; also used by the post-game setup.
+  VW.campControls = {
+    ribbons: function (s) {
+      var rib = "", active = s.status === "active";
+      for (var i = 1; i <= 5; i++) rib += '<img src="assets/art/ribbon.webp" alt="" class="' + (i <= s.ribbons ? "" : "gone") + '">';
+      return '<div class="ribbons"><div role="img" aria-label="' + s.ribbons + ' of 5 Ribbons">' + rib + "</div>" +
+        (active ? '<span><button class="btn small" data-act="ribbon" data-d="-1" aria-label="One Ribbon fewer"' + (s.ribbons <= 1 ? " disabled" : "") + '>&minus;</button><button class="btn small" data-act="ribbon" data-d="1" aria-label="One Ribbon more"' + (s.ribbons >= 5 ? " disabled" : "") + ">+</button></span>" : "") + "</div>";
+    },
+    actions: function (s) {
+      return '<div class="ups">' + [["explore", "Explore", "Hunt", "hunt"], ["fight", "Fight", "Assault", "assault"], ["influence", "Influence", "Charm", "charm"]].map(function (a) {
+      var up = s.actions[a[0]];
+      return '<button data-act="toggleAction" data-k="' + a[0] + '" aria-pressed="' + up + '"><img src="assets/art/card-' + (up ? a[3] : a[0]) + '.webp" alt=""><span>' + (up ? a[2] : a[1]) + "<small>" + (up ? "Upgraded" : "Basic") + "</small></span></button>";
+    }).join("") + "</div>";
+    },
+    tokens: function (s) {
+      return '<div class="ups toks">' + [1, 2, 3].map(function (n) {
+      var up = s.tokens[n - 1];
+      return '<button data-act="toggleToken" data-i="' + (n - 1) + '" aria-pressed="' + up + '"><i class="' + (up ? "adv" : "") + '">' + (up ? n + 1 : n) + "</i><span>Token " + n + "<small>" + (up ? "Advanced" : "Basic") + "</small></span></button>";
+    }).join("") + "</div>";
+    },
+  };
+
   VW.views.campaign = function () {
     var s = shown();
     if (!s) return '<div class="page-head"><h1>Campaign</h1></div><p>Play the Vignettes in order before you run out of Ribbons. The app keeps track of your Ribbons, Memory deck and upgrades.</p><div class="btn-row"><button class="btn solid" data-act="newCampaign">New campaign</button></div>';
-    var g = s.game, active = s.status === "active", rib = "", id = ' data-id="' + s.id + '"';
-    for (var i = 1; i <= 5; i++) rib += '<img src="assets/art/ribbon.webp" alt="" class="' + (i <= s.ribbons ? "" : "gone") + '">';
-    var acts = [["explore", "Explore", "Hunt", "hunt"], ["fight", "Fight", "Assault", "assault"], ["influence", "Influence", "Charm", "charm"]].map(function (a) {
-      var up = s.actions[a[0]];
-      return '<button data-act="toggleAction" data-k="' + a[0] + '" aria-pressed="' + up + '"><img src="assets/art/card-' + (up ? a[3] : a[0]) + '.webp" alt=""><span>' + (up ? a[2] : a[1]) + "<small>" + (up ? "Upgraded" : "Basic") + "</small></span></button>";
-    }).join("");
-    var toks = [1, 2, 3].map(function (n) {
-      var up = s.tokens[n - 1];
-      return '<button data-act="toggleToken" data-i="' + (n - 1) + '" aria-pressed="' + up + '"><i class="' + (up ? "adv" : "") + '">' + (up ? n + 1 : n) + "</i><span>Token " + n + "<small>" + (up ? "Advanced" : "Basic") + "</small></span></button>";
-    }).join("");
-
+    var g = s.game, active = s.status === "active", id = ' data-id="' + s.id + '"';
     return '<div class="page-head"><h1>' + esc(s.name) + '</h1><button class="btn small" data-act="campOptions">Options</button></div>' +
       (active ?
-        '<section class="paper now"><p class="count">' + (g.stage === "turn" ? "Round " + g.round + ", " + VW.PHASES[g.phase].name + " Phase" : "Ready to set up") + "</p><h2>" + esc(VW.vignetteName(g.vignette)) + "</h2>" +
+        '<section class="paper now"><p class="count">' + (g.stage === "turn" ? "Round " + g.round + ", " + VW.PHASES[g.phase].name + " Phase" : s.post ? "Up next" : "Ready to set up") + "</p><h2>" + esc(VW.vignetteName(g.vignette)) + "</h2>" +
           (s.abilities ? "<p>" + VW.abilityText(s) + "." + (VW.canShuffle(g.vignette) ? ' <button class="link" data-act="changeAbility">Change</button>' : "") + "</p>" : "") +
-          '<div class="btn-row"><button class="btn ink solid" data-act="openSave"' + id + ">" + (g.stage === "turn" ? "Continue" : g.setup ? "Continue setup" : "Set up") + "</button>" +
+          (s.post ? "<p>First, the post-game setup for " + esc(VW.vignetteName(s.post.v)) + ".</p>" : "") +
+          '<div class="btn-row">' + (s.post ? '<a class="btn ink solid" href="#post" data-act="usePost">Post-game setup</a>' : "") + '<button class="btn ink' + (s.post ? "" : " solid") + '" data-act="' + (s.post ? "skipToSetup" : "openSave") + '"' + id + ">" + (g.stage === "turn" ? "Continue" : s.post ? "Skip it" : g.setup ? "Continue setup" : "Set up") + "</button>" +
           (g.stage === "turn" ? '<button class="btn ink" data-act="campWon">I escaped</button><button class="btn ink" data-act="campLost">I lost</button>' : "") + "</div></section>" :
         '<section class="paper now"><h2>' + (s.status === "won" ? "You won the Campaign" : "The Campaign is lost") + "</h2><p>" +
           (s.status === "won" ? "Every Vignette is defeated, with " + s.ribbons + (s.ribbons === 1 ? " Ribbon" : " Ribbons") + " left. The next Campaign starts with 1 Ribbon fewer." : "No Ribbons are left. Start again from Vignette 1.") + "</p>" +
           '<div class="btn-row"><button class="btn ink solid" data-act="newCampaign" data-from="' + s.id + '">' + (s.status === "won" ? "Start the next Campaign" : "Start again") + "</button></div></section>") +
       (s.undo ? '<div class="btn-row"><button class="btn small" data-act="askUndo">Undo last result</button></div>' : "") +
 
-      '<section class="block"><h2>Ribbons</h2><div class="ribbons"><div role="img" aria-label="' + s.ribbons + ' of 5 Ribbons">' + rib + "</div>" +
-      (active ? '<span><button class="btn small" data-act="ribbon" data-d="-1" aria-label="One Ribbon fewer"' + (s.ribbons <= 1 ? " disabled" : "") + '>&minus;</button><button class="btn small" data-act="ribbon" data-d="1" aria-label="One Ribbon more"' + (s.ribbons >= 5 ? " disabled" : "") + ">+</button></span>" : "") + "</div></section>" +
+      '<section class="block"><h2>Ribbons</h2>' + VW.campControls.ribbons(s) + "</section>" +
 
       '<section class="block"><h2>Vignettes</h2>' + path(s) + "</section>" +
 
       '<section class="block"><h2>Memory deck</h2><p>' + VW.deckSize(s) + " cards" + (s.swaps.length ? "" : ", all Basic so far") + ".</p>" + (s.swaps.length ? VW.swapList(s.swaps, true) : "") +
       '<div class="btn-row"><button class="btn small" data-act="addSwap">Add an upgrade</button></div></section>' +
 
-      '<section class="block"><h2>Actions and tokens</h2><p>Tap one to change its side.</p><div class="ups">' + acts + "</div>" + '<div class="ups toks">' + toks + "</div></section>" +
+      '<section class="block"><h2>Actions and tokens</h2><p>Tap one to change its side.</p>' + VW.campControls.actions(s) + VW.campControls.tokens(s) + "</section>" +
 
       '<section class="block"><h2><label for="notes">Notes</label></h2><textarea id="notes" rows="3" maxlength="5000" data-input="notes">' + esc(s.notes) + "</textarea></section>" +
 
@@ -73,15 +85,29 @@
       '<div class="btn-row"><button class="btn" data-act="backup"' + id + ">Back up this campaign</button></div>";
   };
 
+  // Until the next game starts, the history line of the last win lists what you changed after it.
+  function noteResult(s) {
+    var l = s.log[s.log.length - 1], u = s.undo, got = [];
+    if (!s.post || !u || !l || l.result !== "won") return;
+    s.swaps.slice(u.swaps.length).forEach(function (x) { got.push(x.out && x.in ? x.out + " became " + x.in : x.in ? "added " + x.in : "removed " + x.out); });
+    if (s.ribbons !== u.ribbons) got.push(s.ribbons > u.ribbons ? "gained 1 Ribbon" : "lost 1 Ribbon");
+    [["explore", "Hunt"], ["fight", "Assault"], ["influence", "Charm"]].forEach(function (a) { if (s.actions[a[0]] && !u.actions[a[0]]) got.push("upgraded to " + a[1]); });
+    [0, 1, 2].forEach(function (n) { if (s.tokens[n] && !u.tokens[n]) got.push("upgraded token " + (n + 1)); });
+    l.text = got.join(", ").slice(0, 400);
+  }
+
   // Changing something here makes this the campaign being played.
   function edit(fn, still) {
     var s = shown();
     if (!s) return;
     VW.setCurrent(s.id);
     fn(s);
+    noteResult(s);
     VW.save();
     if (!still) VW.render();
   }
+  VW.actions.usePost = function () { VW.setCurrent(shown().id); };
+  VW.actions.skipToSetup = function (el) { var s = VW.saveById(el.dataset.id); s.post = null; VW.setCurrent(s.id); VW.save(); VW.go("setup"); };
   VW.actions.campWon = function () { VW.setCurrent(shown().id); VW.actions.won(); };
   VW.actions.campLost = function () { VW.setCurrent(shown().id); VW.actions.lost(); };
   VW.actions.ribbon = function (el) { edit(function (s) { s.ribbons = Math.max(1, Math.min(5, s.ribbons + Number(el.dataset.d))); }); };
@@ -121,6 +147,7 @@
     edit(function (s) {
       if (name) s.name = name;
       s.noRibbonRewards = no;
+      if (v && v !== s.game.vignette) s.post = null;
       if (v && v !== s.game.vignette) s.game = { vignette: v, stage: "setup", setup: 0, round: 1, phase: 0 };
       if (shuf && !mix) s.abilities = null;
       if (mix && !s.abilities && VW.canShuffle(s.game.vignette)) s.abilities = VW.shuffleAbilities(s.game.vignette);

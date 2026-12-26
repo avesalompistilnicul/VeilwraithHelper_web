@@ -24,28 +24,36 @@
     }).join("") + "</div>";
   }
 
-  VW.views.setup = function () {
-    var save = VW.current(), g = VW.game(), steps = VW.setupSteps(save), n = steps.length, i = Math.min(g.setup, n - 1), s = steps[i], last = i === n - 1;
-    if (save && save.game.stage === "done") return VW.doneHtml(save);
-    var end = g.stage === "turn" ? '<a class="btn solid" href="#turn">Back to round ' + g.round + "</a>" : '<button class="btn solid" data-act="startGame">Start round 1</button>';
-    return '<div class="page-head"><h1>Setup</h1><button class="btn small" data-act="tableLayout">Table layout</button></div>' + VW.playing() +
-      '<div class="dots">' + steps.map(function (x, k) {
-        return '<button data-act="setupStep" data-i="' + k + '" class="' + (k === i ? "on" : k < i ? "past" : "") + '" aria-label="Step ' + (k + 1) + ": " + VW.esc(x.title) + '"' + (k === i ? ' aria-current="step"' : "") + "><span></span></button>";
-      }).join("") + "</div>" +
-      '<article class="paper step"><p class="count">Step ' + (i + 1) + " of " + n + "</p><h2>" + VW.esc(s.title) + "</h2>" + (s.verse ? '<p class="verse">' + s.verse.map(VW.esc).join("<br>") + "</p>" : "") + art(s) +
+  // Shared with the post-game setup. extra: controls shown under the steps.
+  VW.stepDots = function (steps, i, act) {
+    return '<div class="dots">' + steps.map(function (x, k) {
+      return '<button data-act="' + act + '" data-i="' + k + '" class="' + (k === i ? "on" : k < i ? "past" : "") + '" aria-label="Step ' + (k + 1) + ": " + VW.esc(x.title) + '"' + (k === i ? ' aria-current="step"' : "") + "><span></span></button>";
+    }).join("") + "</div>";
+  };
+  VW.stepHtml = function (s, i, n, extra) {
+    return '<article class="paper step"><p class="count">Step ' + (i + 1) + " of " + n + "</p><h2>" + VW.esc(s.title) + "</h2>" + (s.verse ? '<p class="verse">' + s.verse.map(VW.esc).join("<br>") + "</p>" : "") + art(s) +
       '<ol class="howto">' + s.do.map(function (x) { return "<li>" + VW.fmt(x) + "</li>"; }).join("") + "</ol>" +
       (s.threats ? '<ul class="threats">' + s.threats.map(function (t) { return "<li><b>" + t[1] + "</b> " + VW.esc(t[0]) + "</li>"; }).join("") + "</ul>" : "") +
       (s.ability ? '<p class="ability">' + VW.abilityHtml(s.ability) + "</p>" : "") +
       (s.swaps && s.swaps.length ? "<h3>Your upgrades</h3>" + VW.swapList(s.swaps) : "") +
-      (s.stacks ? stacks(s.stacks, s.card) : "") +
+      (s.stacks ? stacks(s.stacks, s.card) : "") + (extra || "") +
       (s.tip ? '<p class="note">' + VW.fmt(s.tip) + "</p>" : "") +
       (s.more ? '<div class="btn-row">' + s.more.map(function (k) { return VW.howtoBtn(k, null, "btn ink"); }).join("") + "</div>" : "") +
-      VW.ruleLinks(s.rules) + "</article>" +
+      VW.ruleLinks(s.rules) + "</article>";
+  };
+
+  VW.views.setup = function () {
+    var save = VW.current(), g = VW.game(), steps = VW.setupSteps(save), n = steps.length, i = Math.min(g.setup, n - 1), last = i === n - 1;
+    if (save && save.game.stage === "done") return VW.doneHtml(save);
+    var end = g.stage === "turn" ? '<a class="btn solid" href="#turn">Back to round ' + g.round + "</a>" : '<button class="btn solid" data-act="startGame">Start round 1</button>';
+    return '<div class="page-head"><h1>Setup</h1><button class="btn small" data-act="tableLayout">Table layout</button></div>' + VW.playing() +
+      (save && save.post ? '<p class="inforce">You haven\u2019t finished the post-game setup for ' + VW.esc(VW.vignetteName(save.post.v)) + '. <a href="#post">Open it</a></p>' : "") +
+      VW.stepDots(steps, i, "setupStep") + VW.stepHtml(steps[i], i, n) +
       '<div class="pager">' + (i ? '<button class="btn" data-act="setupStep" data-i="' + (i - 1) + '">Back</button>' : "<span></span>") +
       (last ? end : '<button class="btn solid" data-act="setupStep" data-i="' + (i + 1) + '">Next</button>') + "</div>";
   };
   VW.actions.setupStep = function (el) { VW.game().setup = Number(el.dataset.i); VW.save(); VW.render(); window.scrollTo(0, 0); };
-  VW.actions.startGame = function () { var g = VW.game(); g.stage = "turn"; g.setup = 0; g.round = 1; g.phase = 0; VW.save(); VW.go("turn"); };
+  VW.actions.startGame = function () { var g = VW.game(), s = VW.current(); if (s) s.post = null; g.stage = "turn"; g.setup = 0; g.round = 1; g.phase = 0; VW.save(); VW.go("turn"); };
   VW.actions.tableLayout = function () {
     VW.openModal(function () {
       return VW.modalHead("Table layout") + '<div class="table-wrap"><img src="assets/art/table.webp" alt="Table layout from the rulebook: Threat deck and Vignette on the left, Threats in the middle, Keys on the right, Actions below"></div>' +

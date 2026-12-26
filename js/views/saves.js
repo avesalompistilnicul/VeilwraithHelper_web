@@ -112,43 +112,31 @@
 
   function box(id, label, small, off) { return '<label class="check' + (off ? " off" : "") + '"><input type="checkbox" id="' + id + '"' + (off ? " disabled" : "") + "><span>" + label + (small ? "<small>" + small + "</small>" : "") + "</span></label>"; }
 
+  // Offers the post-game setup. "Later" leaves it waiting in the Campaign tab.
+  function offer(act) {
+    return '<div class="modal-foot"><button class="btn ink" data-act="' + act + '">Later</button><button class="btn ink solid" data-act="' + act + '" data-post="1">Post-game setup</button></div>';
+  }
   VW.actions.won = function () {
     var s = VW.current(), g = s && s.game;
     if (!s) return;
     if (s.type === "single") return finishSingle(s, "won");
-    var last = g.vignette === VW.total(s), rule = VW.CARDS[VW.abilityOf(s, g.vignette) || g.vignette];
-    var reward = rule && /Defeat:/.test(rule.ability[1]) ? '<p class="ability">' + VW.abilityHtml(rule.ability) + "</p>" : "";
+    var last = g.vignette === VW.total(s);
     VW.openModal(function () {
       return VW.modalHead("You escaped", VW.vignetteName(g.vignette) + ", " + VW.rounds(g.round)) +
-        (last ? '<p class="what">That was the final Vignette. Save this and the Campaign is won.</p>' :
-          '<h4>1. Upgrade a Memory</h4><div class="two">' + memInput("f-out", "Back to the box") + memInput("f-in", "Upgrade added") + "</div>" +
-          (rule && rule.extraMemory ? '<p class="hint">' + VW.fmt("**" + rule.ability[0] + ":** one additional Memory") + '</p><div class="two">' + memInput("f-out2", "Back to the box") + memInput("f-in2", "Upgrade added") + "</div>" : "") + VW.memList() +
-          '<p class="hint">Same Combine value, or one higher. You can leave this empty and fill it in later.</p>' +
-          "<h4>2. Rewards on the Vignette</h4>" + reward +
-          box("f-ribbon", "Gain 1 Ribbon", s.noRibbonRewards ? "Ignored in this Campaign" : s.ribbons >= 5 ? "You already have 5" : "", s.noRibbonRewards || s.ribbons >= 5) +
-          [["explore", "Explore becomes Hunt"], ["fight", "Fight becomes Assault"], ["influence", "Influence becomes Charm"]].filter(function (a) { return !s.actions[a[0]]; }).map(function (a) { return box("f-" + a[0], a[1]); }).join("") +
-          [1, 2, 3].filter(function (n) { return !s.tokens[n - 1]; }).map(function (n) { return box("f-tok" + n, "Token " + n + " becomes a circled " + (n + 1)); }).join("") +
-          '<p class="hint">Tick only what the card gives you.</p>') +
-        VW.ruleLinks(["after-win", "memory-upgrade", "boxed"]) + foot("saveWin", last ? "Win the Campaign" : "Save and go on");
+        '<p class="what">' + (last ? "That was the final Vignette. Save this and the Campaign is won." :
+          "Do the post-game setup now? It takes you step by step through your Memory upgrade, any reward and getting ready for " + esc(VW.vignetteName(g.vignette + 1)) + ".") + "</p>" +
+        VW.ruleLinks(["after-win"]) + (last ? foot("saveWin", "Win the Campaign") : offer("saveWin"));
     });
   };
   function snapshot(s) { var c = JSON.parse(JSON.stringify(s)); delete c.undo; return c; }
-  VW.actions.saveWin = function () {
-    var s = VW.current(), g = s.game, before = snapshot(s), got = [];
-    function on(id) { var e = document.getElementById(id); return !!e && e.checked; }
+  VW.actions.saveWin = function (el) {
+    var s = VW.current(), g = s.game, before = snapshot(s);
+    s.log.push({ v: g.vignette, result: "won", round: g.round, date: Date.now(), text: "" });
     if (g.vignette === VW.total(s)) { s.status = "won"; g.stage = "done"; } else {
-      ["", "2"].forEach(function (n) {
-        if (!document.getElementById("f-out" + n)) return;
-        var o = val("f-out" + n).trim(), i = val("f-in" + n).trim();
-        if (o || i) { s.swaps.push({ out: o, in: i }); got.push(o && i ? o + " became " + i : i ? "added " + i : "removed " + o); }
-      });
-      if (on("f-ribbon")) { s.ribbons = Math.min(5, s.ribbons + 1); got.push("gained 1 Ribbon"); }
-      [["explore", "Hunt"], ["fight", "Assault"], ["influence", "Charm"]].forEach(function (a) { if (on("f-" + a[0])) { s.actions[a[0]] = true; got.push("upgraded to " + a[1]); } });
-      [1, 2, 3].forEach(function (n) { if (on("f-tok" + n)) { s.tokens[n - 1] = true; got.push("upgraded token " + n); } });
+      s.post = { v: g.vignette, result: "won", step: 0 };
+      nextGame(g, g.vignette + 1);
     }
-    s.log.push({ v: g.vignette, result: "won", round: g.round, date: Date.now(), text: got.join(", ") });
-    if (s.status === "active") nextGame(g, g.vignette + 1);
-    finish(s, before);
+    finish(s, before, el);
   };
   VW.actions.lost = function () {
     var s = VW.current(), g = s && s.game;
@@ -156,19 +144,19 @@
     if (s.type === "single") return finishSingle(s, "lost");
     VW.openModal(function () {
       return VW.modalHead("You faded away", VW.vignetteName(g.vignette) + ", " + VW.rounds(g.round)) +
-        '<p class="what">You lose 1 Ribbon. ' + (s.ribbons > 1 ? "You will have <b>" + (s.ribbons - 1) + "</b> left, and you play the same Vignette again." : "It was your last one, so the Campaign is lost.") + "</p>" +
-        VW.ruleLinks(["after-loss", "lose"]) + foot("saveLoss", s.ribbons > 1 ? "Lose 1 Ribbon" : "End the Campaign");
+        '<p class="what">You lose 1 Ribbon. ' + (s.ribbons > 1 ? "You will have <b>" + (s.ribbons - 1) + "</b> left, and you play the same Vignette again. Do the post-game setup now?" : "It was your last one, so the Campaign is lost.") + "</p>" +
+        VW.ruleLinks(["after-loss", "lose"]) + (s.ribbons > 1 ? offer("saveLoss") : foot("saveLoss", "End the Campaign"));
     });
   };
-  VW.actions.saveLoss = function () {
+  VW.actions.saveLoss = function (el) {
     var s = VW.current(), g = s.game, before = snapshot(s);
     s.ribbons = Math.max(0, s.ribbons - 1);
     s.log.push({ v: g.vignette, result: "lost", round: g.round, date: Date.now(), text: "" });
-    if (s.ribbons) nextGame(g, g.vignette); else { s.status = "lost"; g.stage = "done"; }
-    finish(s, before);
+    if (s.ribbons) { s.post = { v: g.vignette, result: "lost", step: 0 }; nextGame(g, g.vignette); } else { s.status = "lost"; g.stage = "done"; }
+    finish(s, before, el);
   };
   function nextGame(g, v) { g.vignette = v; g.stage = "setup"; g.setup = 0; g.round = 1; g.phase = 0; }
-  function finish(s, before) { s.undo = before; VW.save(); VW.closeModal(); VW.go("campaign"); window.scrollTo(0, 0); }
+  function finish(s, before, el) { s.undo = before; VW.save(); VW.closeModal(); VW.go(s.post && el.dataset.post ? "post" : "campaign"); window.scrollTo(0, 0); }
 
   function finishSingle(s, result) { s.result = result; s.game.stage = "done"; VW.save(); VW.render(); window.scrollTo(0, 0); }
   VW.doneHtml = function (s) {

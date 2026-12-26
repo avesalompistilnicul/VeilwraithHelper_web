@@ -45,6 +45,9 @@ window.VW = window.VW || {};
       x = obj(x);
       return { v: int(x.v, 1, max, 1), result: x.result === "won" ? "won" : "lost", round: int(x.round, 1, 9999, 1), date: time(x.date), text: str(x.text, 400) };
     });
+    var p = obj(s.post);
+    // the finished game whose post-game setup is still to do
+    o.post = o.status === "active" && o.game.stage === "setup" && (p.result === "won" || p.result === "lost") ? { v: int(p.v, 1, max, 1), result: p.result, step: int(p.step, 0, 20, 0) } : null;
     o.undo = !isUndo && s.undo ? cleanSave(s.undo, true) : null;
     return o;
   }
@@ -140,11 +143,12 @@ window.VW = window.VW || {};
     var g = s.game;
     if (s.type === "single") return "Single Vignette, " + (s.result ? s.result + " in " + VW.rounds(g.round) : VW.placeText(g));
     if (s.status !== "active") return "Campaign " + s.status;
-    return VW.vignetteName(g.vignette) + ", " + VW.placeText(g) + ". " + s.ribbons + (s.ribbons === 1 ? " Ribbon" : " Ribbons");
+    return (s.post ? "Post-game setup after " + VW.vignetteName(s.post.v) : VW.vignetteName(g.vignette) + ", " + VW.placeText(g)) + ". " + s.ribbons + (s.ribbons === 1 ? " Ribbon" : " Ribbons");
   };
   // Where Continue leads.
   VW.placeRoute = function (s) {
     if (s.type === "campaign" && s.status !== "active") return "campaign";
+    if (s.post) return "post";
     return s.game.stage === "setup" ? "setup" : "turn";
   };
 })();
