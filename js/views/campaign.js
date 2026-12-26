@@ -1,5 +1,5 @@
-// Campaign tab: where you are, Ribbons, Memory deck, upgrades, notes and history.
-// Results come from "I escaped" / "I lost"; everything else can also be changed by hand.
+// Campaign tab: where you are, Ribbons, notes and history. The deck and the Actions are only shown here:
+// they change in the post-game setup, or in the first setup step of a Campaign that starts later than Vignette 1.
 (function () {
   var esc = VW.esc;
 
@@ -39,7 +39,15 @@
       "**Upgraded token:** 1 becomes 2, 2 becomes 3 and 3 becomes 4, so the Action under it has 1 more Power.") + "</p>";
   };
 
-  // What you can change by hand; also used by the post-game setup.
+  // Controls for the steps that record something: { swaps, ribbons, actions, tokens }.
+  // from: the first Memory upgrade that belongs to this step.
+  VW.recordHtml = function (s, record, from) {
+    return (record || []).map(function (r) {
+      if (r !== "swaps") return VW.campControls[r](s);
+      var mine = s.swaps.slice(from);
+      return (mine.length ? VW.swapList(mine, true, from) : "") + '<div class="btn-row"><button class="btn ink" data-act="addSwap">' + (mine.length ? "Write down another" : "Write down the upgrade") + '</button><button class="btn ink" data-act="showUpgrades">See the upgrades</button></div>';
+    }).join("");
+  };
   VW.campControls = {
     ribbons: function (s) {
       var rib = "", active = s.status === "active";
@@ -77,14 +85,11 @@
           '<div class="btn-row"><button class="btn ink solid" data-act="newCampaign" data-from="' + s.id + '">' + (s.status === "won" ? "Start the next Campaign" : "Start again") + "</button></div></section>") +
       (s.undo ? '<div class="btn-row"><button class="btn small" data-act="askUndo">Undo last result</button></div>' : "") +
 
+      '<div class="two view"><button class="btn" data-act="showDeck">Memory Deck</button><button class="btn" data-act="showActions">Actions</button></div>' +
+
       '<section class="block"><h2>Ribbons</h2>' + VW.campControls.ribbons(s) + "</section>" +
 
       '<section class="block"><h2>Vignettes</h2>' + path(s) + "</section>" +
-
-      '<section class="block"><h2>Memory deck</h2><p>' + VW.deckSize(s) + " cards" + (s.swaps.length ? "" : ", all Basic so far") + ".</p>" + (s.swaps.length ? VW.swapList(s.swaps, true) : "") +
-      '<div class="btn-row"><button class="btn small" data-act="showDeck">See all cards</button><button class="btn small" data-act="showUpgrades">See the upgrades</button><button class="btn small" data-act="addSwap">Add an upgrade</button></div></section>' +
-
-      '<section class="block"><h2>Actions and tokens</h2><p>Tap one to change its side.</p>' + VW.campControls.actions(s) + VW.campControls.tokens(s) + "</section>" +
 
       '<section class="block"><h2><label for="notes">Notes</label></h2><textarea id="notes" rows="3" maxlength="5000" data-input="notes">' + esc(s.notes) + "</textarea></section>" +
 

@@ -258,3 +258,4 @@ textarea { background: var(--veil); color: var(--silver); border-color: var(--mi
 .pick span { flex: 1; } .pick small { display: block; font-size: 18px; margin-top: 2px; } .pick i { white-space: nowrap; font-style: normal; } .pick:has(:checked) { background: #d9d6d8; } #f-list h5 { margin: 18px 0 4px; font-size: 20px; font-style: italic; font-weight: 400; }
 .effect { margin: 0 0 18px; font-size: 19px; line-height: 1.3; } .swaps em { display: block; font-style: normal; font-size: 18px; margin-top: 2px; } .changes small { display: block; font-size: 18px; }
 .pick:has(:disabled) { opacity: .55; cursor: default; }
+.two.view { margin: 18px 0; } .step-art p small { display: block; font-size: 18px; font-style: italic; }

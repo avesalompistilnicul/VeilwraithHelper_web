@@ -3,13 +3,8 @@
   VW.views.post = function () {
     var s = VW.current();
     if (!s || !s.post) return '<div class="page-head"><h1>Post-game setup</h1></div><p>There is no finished game to tidy up after.</p><div class="btn-row"><a class="btn solid" href="#campaign">Open the campaign</a></div>';
-    var p = s.post, steps = VW.postSteps(s), n = steps.length, i = Math.min(p.step, n - 1), x = steps[i], rec = "";
-    (x.record || []).forEach(function (r) {
-      if (r === "swaps") {
-        var from = s.undo ? Math.min(s.undo.swaps.length, s.swaps.length) : s.swaps.length, mine = s.swaps.slice(from);
-        rec += (mine.length ? VW.swapList(mine, true, from) : "") + '<div class="btn-row"><button class="btn ink" data-act="addSwap">' + (mine.length ? "Write down another" : "Write down the upgrade") + '</button><button class="btn ink" data-act="showUpgrades">See the upgrades</button></div>';
-      } else rec += VW.campControls[r](s);
-    });
+    var p = s.post, steps = VW.postSteps(s), n = steps.length, i = Math.min(p.step, n - 1), x = steps[i], rec;
+    rec = VW.recordHtml(s, x.record, s.undo ? Math.min(s.undo.swaps.length, s.swaps.length) : s.swaps.length);
     return '<div class="page-head"><h1>Post-game</h1><button class="btn small" data-act="postSkip">Skip</button></div>' +
       '<p class="playing">' + VW.esc(VW.vignetteName(p.v)) + " <em>" + (p.result === "won" ? "Won" : "Lost") + "</em></p>" +
       VW.stepDots(steps, i, "postStep") + VW.stepHtml(x, i, n, rec) +

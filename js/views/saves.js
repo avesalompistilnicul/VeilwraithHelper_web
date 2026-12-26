@@ -76,7 +76,7 @@
       '<div class="two rib"><label class="field">Ribbons<select id="f-rib">' + opts + "</select></label>" +
       '<label class="field">Start at<select id="f-vig">' + vigOptions(1, from && from.absolution ? VW.ALL_VIGNETTES : VW.BASE_VIGNETTES) + "</select></label></div>" +
       '<label class="check"><input type="checkbox" id="f-norib"' + (won || (from && from.noRibbonRewards) ? " checked" : "") + "><span>Ignore \u201cGain 1 Ribbon\u201d rewards<small>For every Campaign after your first win</small></span></label>" +
-      '<p class="hint">Already playing a Campaign? Pick the Vignette and Ribbons you are at, then add your upgrades in the Campaign tab.</p>' +
+      '<p class="hint">Already playing a Campaign? Pick the Vignette and Ribbons you are at, then write down your upgrades in the first setup step.</p>' +
       VW.ruleLinks(["campaign", "difficulty"]) + foot("createCampaign", "Start");
   }
   VW.actions.newCampaign = function (el) {
@@ -142,7 +142,7 @@
   // Every card in the Memory deck, with what it does.
   VW.actions.showDeck = function () {
     var s = VW.route().name === "campaign" ? VW.shownCampaign() : VW.current(), camp = s && s.type === "campaign" ? s : null, cards = VW.deck(camp);
-    VW.openModal(function () { return VW.modalHead(camp ? "Your Memory deck" : "Basic Memories", cards.reduce(function (n, c) { return n + c.n; }, 0) + " cards") + deckList(cards); });
+    VW.openModal(function () { return VW.modalHead(camp ? "Memory Deck" : "Basic Memories", cards.reduce(function (n, c) { return n + c.n; }, 0) + " cards") + deckList(cards); });
   };
   VW.actions.showUpgrades = function () {
     VW.openModal(function () { return VW.modalHead("Memory Upgrades", "2 copies of each in the game") + deckList(VW.UPGRADES); });

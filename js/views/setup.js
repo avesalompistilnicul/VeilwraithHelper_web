@@ -20,7 +20,7 @@
     if (!s.art) return "";
     return '<div class="step-art' + (s.wide ? " wide" : "") + '">' + s.art.map(function (a, i) {
       return '<div>' + (!s.nums ? "" : s.tokens && s.tokens[i] ? '<span class="toks num"><i class="adv">' + (i + 2) + "</i></span>" : '<img class="num" src="assets/art/token-' + (i + 1) + '.webp" alt="' + (i + 1) + '">') +
-        '<img class="' + a + '" src="assets/art/' + a + '.webp" alt="">' + (s.captions ? "<p>" + s.captions[i] + (s.upgraded[i] ? "<b>Upgraded</b>" : "") + "</p>" : "") + "</div>";
+        '<img class="' + a + '" src="assets/art/' + a + '.webp" alt="">' + (s.captions ? "<p>" + s.captions[i] + (s.upgraded[i] ? "<b>Upgraded</b>" : s.basic ? "<small>Basic</small>" : "") + "</p>" : "") + "</div>";
     }).join("") + "</div>";
   }
 
@@ -31,6 +31,15 @@
     }
     return '<div class="changes">' + col("Removed", c.removed) + col("Added", c.added) + "</div>";
   }
+
+  // The Actions and tokens as they start the next game, to look at only.
+  VW.actions.showActions = function () {
+    var s = VW.shownCampaign(), step = VW.setupSteps(s).find(function (x) { return x.id === "actions"; });
+    VW.openModal(function () {
+      return VW.modalHead("Actions", "In their starting order") + art(Object.assign({}, step, { basic: true })) + VW.upgradeNote("actions") + VW.upgradeNote("tokens") +
+        '<div class="modal-foot"><button class="btn ink solid" data-act="closeModal">Close</button></div>';
+    });
+  };
 
   // Shared with the post-game setup. extra: controls shown under the steps.
   VW.stepDots = function (steps, i, act) {
@@ -58,7 +67,7 @@
     var end = g.stage === "turn" ? '<a class="btn solid" href="#turn">Back to round ' + g.round + "</a>" : '<button class="btn solid" data-act="startGame">Start round 1</button>';
     return '<div class="page-head"><h1>Setup</h1><button class="btn small" data-act="tableLayout">Table layout</button></div>' + VW.playing() +
       (save && save.post ? '<p class="inforce">You haven\u2019t finished the post-game setup for ' + VW.esc(VW.vignetteName(save.post.v)) + '. <a href="#post">Open it</a></p>' : "") +
-      VW.stepDots(steps, i, "setupStep") + VW.stepHtml(steps[i], i, n) +
+      VW.stepDots(steps, i, "setupStep") + VW.stepHtml(steps[i], i, n, save && VW.recordHtml(save, steps[i].record, 0)) +
       '<div class="pager">' + (i ? '<button class="btn" data-act="setupStep" data-i="' + (i - 1) + '">Back</button>' : "<span></span>") +
       (last ? end : '<button class="btn solid" data-act="setupStep" data-i="' + (i + 1) + '">Next</button>') + "</div>";
   };

@@ -41,7 +41,8 @@ VW.setupSteps = function (save) {
   if (v > 1 && (!camp || (save.start === v && !save.log.length))) {
     steps.push({ title: "Prepare for Vignette " + v,
       do: ["Upgrade your Memory deck **" + (v - 1) + (v === 2 ? " time" : " times") + "**, once for each earlier Vignette.", "Apply the \u201cDefeat:\u201d benefits and penalties of those earlier Vignettes."],
-      tip: camp ? "Carrying on a Campaign you already started at the table? Skip this step." : "Each upgrade: return 1 Memory to the box and add 1 Memory Upgrade with the same Combine {combine} value or one higher.",
+      record: camp ? ["swaps", "actions", "tokens"] : null,
+      tip: camp ? "Carrying on a Campaign you already started at the table? Just write down the upgrades you have." : "Each upgrade: return 1 Memory to the box and add 1 Memory Upgrade with the same Combine {combine} value or one higher.",
       rules: ["stand-alone", "memory-upgrade", "boxed"] });
   }
   VW.SETUP.forEach(function (s) {
