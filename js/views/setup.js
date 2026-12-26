@@ -19,9 +19,17 @@
   function art(s) {
     if (!s.art) return "";
     return '<div class="step-art' + (s.wide ? " wide" : "") + '">' + s.art.map(function (a, i) {
-      return '<div>' + (s.nums ? '<img class="num" src="assets/art/token-' + (i + 1) + '.webp" alt="' + (i + 1) + '">' : "") +
-        '<img class="' + a + '" src="assets/art/' + a + '.webp" alt=""></div>';
+      return '<div>' + (!s.nums ? "" : s.tokens && s.tokens[i] ? '<span class="toks num"><i class="adv">' + (i + 2) + "</i></span>" : '<img class="num" src="assets/art/token-' + (i + 1) + '.webp" alt="' + (i + 1) + '">') +
+        '<img class="' + a + '" src="assets/art/' + a + '.webp" alt="">' + (s.captions ? "<p>" + s.captions[i] + (s.upgraded[i] ? "<b>Upgraded</b>" : "") + "</p>" : "") + "</div>";
     }).join("") + "</div>";
+  }
+
+  // The cards that left and joined the Memory deck in the earlier games of the Campaign.
+  function changes(c) {
+    function col(title, list) {
+      return "<div><h3>" + title + "</h3>" + (list.length ? '<ul class="threats">' + list.map(function (x) { return "<li><b>" + x.n + "</b> " + VW.esc(x.name) + "</li>"; }).join("") + "</ul>" : "<p>Nothing yet</p>") + "</div>";
+    }
+    return '<div class="changes">' + col("Removed", c.removed) + col("Added", c.added) + "</div>";
   }
 
   // Shared with the post-game setup. extra: controls shown under the steps.
@@ -35,7 +43,7 @@
       '<ol class="howto">' + s.do.map(function (x) { return "<li>" + VW.fmt(x) + "</li>"; }).join("") + "</ol>" +
       (s.threats ? '<ul class="threats">' + s.threats.map(function (t) { return "<li><b>" + t[1] + "</b> " + VW.esc(t[0]) + "</li>"; }).join("") + "</ul>" : "") +
       (s.ability ? '<p class="ability">' + VW.abilityHtml(s.ability) + "</p>" : "") +
-      (s.swaps && s.swaps.length ? "<h3>Your upgrades</h3>" + VW.swapList(s.swaps) : "") +
+      (s.changes ? changes(s.changes) : "") +
       (s.id === "memory" ? '<div class="btn-row"><button class="btn ink" data-act="showDeck">See the cards</button></div>' : "") +
       (s.stacks ? stacks(s.stacks, s.card) : "") + (extra || "") +
       (s.tip ? '<p class="note">' + VW.fmt(s.tip) + "</p>" : "") +

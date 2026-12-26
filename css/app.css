@@ -252,3 +252,6 @@ textarea { background: var(--veil); color: var(--silver); border-color: var(--mi
 .deck { list-style: none; margin: 0; padding: 0; } .deck li { display: flex; align-items: center; gap: 14px; padding: 9px 0; border-bottom: 1px solid #bdb9bb; line-height: 1.2; overflow-wrap: anywhere; }
 .deck b { min-width: 18px; font-size: 23px; } .deck span { flex: 1; } .deck small { display: block; font-size: 18px; margin-top: 2px; } .deck i { white-space: nowrap; font-style: normal; }
 @media (max-width: 560px) { .two.picks { grid-template-columns: 1fr; } }
+.changes { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; } .changes .threats { columns: 1; } .changes li { display: flex; gap: 6px; line-height: 1.2; overflow-wrap: anywhere; } .changes b { min-width: 20px; flex: none; }
+@media (max-width: 480px) { .changes { grid-template-columns: 1fr; } }
+.step-art p { margin: 0; text-align: center; line-height: 1.2; } .step-art p b { display: block; font-size: 18px; font-style: italic; } .step-art span.num { width: auto; } .step-art img.num { height: 66px !important; }

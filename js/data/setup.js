@@ -51,12 +51,15 @@ VW.setupSteps = function (save) {
       var adv = [1, 2, 3].filter(function (n) { return save.tokens[n - 1]; });
       o.art = [up.explore ? "card-hunt" : "card-explore", up.fight ? "card-assault" : "card-fight", up.influence ? "card-charm" : "card-influence"];
       o.do = [s.do[0], "Put " + name("explore", "Explore", "Hunt") + " under the 1, " + name("fight", "Fight", "Assault") + " under the 2 and " + name("influence", "Influence", "Charm") + " under the 3."];
+      o.captions = [up.explore ? "Hunt" : "Explore", up.fight ? "Assault" : "Fight", up.influence ? "Charm" : "Influence"];
+      o.upgraded = [up.explore, up.fight, up.influence];
+      o.tokens = save.tokens;
       if (adv.length) o.do.push("Turn " + (adv.length === 1 ? "token **" : "tokens **") + adv.join(", ") + "** to the Advanced side, with the circled number.");
       o.tip = "The Actions start in alphabetical order.";
     }
     if (s.id === "memory" && camp) {
       o.do = ["Take your Memory deck: **" + VW.deckSize(save) + " cards**" + (save.swaps.length ? ", with your upgrades in it." : ", all Basic Memories."), s.do[1]];
-      o.swaps = save.swaps;
+      if (v > 1 || save.swaps.length) o.changes = VW.deckChanges(save);
     }
     if (s.id === "vignette") {
       var ab = VW.abilityOf(save, v), own = !ab || ab === v, rule = VW.CARDS[ab || v];

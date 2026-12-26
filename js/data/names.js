@@ -32,7 +32,9 @@ VW.UPGRADES = [
   ["Gloom", 4, "Discard up to 2 non-Foe, non-Key Threats from play, then remove this card from the game."],
 ].map(card);
 })();
-function sameName(a, b) { return a.trim().toLowerCase() === b.trim().toLowerCase(); }
+// "Cold" and "memory of cold" are the same card: older saves hold typed names.
+function plain(name) { return name.trim().toLowerCase().replace(/^memory of\s+/, ""); }
+function sameName(a, b) { return plain(a) === plain(b); }
 VW.memCard = function (name) { return VW.BASIC.concat(VW.UPGRADES).find(function (c) { return sameName(c.name, name); }) || null; };
 
 // The Memory deck of a saved Campaign (or the starting deck): [{ name, n, combine, text }].
@@ -45,6 +47,21 @@ VW.deck = function (s) {
     if (i) i.n++; else if (x.in) cards.push(Object.assign({ name: x.in }, VW.memCard(x.in), { n: 1 }));
   });
   return cards.filter(function (c) { return c.n > 0; });
+};
+// What changed since the starting deck: { removed: [{ name, n }], added: [...] }.
+// An upgrade that was itself upgraded later is in neither.
+VW.deckChanges = function (s) {
+  var deck = VW.deck(s), r = { removed: [], added: [] };
+  function basic(name) { return VW.BASIC.some(function (b) { return sameName(b.name, name); }); }
+  VW.BASIC.forEach(function (b) {
+    var c = deck.find(function (x) { return x.name === b.name; }), n = (c ? c.n : 0) - 2;
+    if (n) (n < 0 ? r.removed : r.added).push({ name: b.name, n: Math.abs(n) });
+  });
+  deck.forEach(function (c) { if (!basic(c.name)) r.added.push({ name: c.name, n: c.n }); });
+  s.swaps.forEach(function (x) { // typed names the app doesn't know
+    if (x.out && !VW.memCard(x.out) && !s.swaps.some(function (y) { return y.in && sameName(y.in, x.out); })) r.removed.push({ name: x.out, n: 1 });
+  });
+  return r;
 };
 // The upgrades still in the box, once the Memory called out has gone back to it: { fits: [], other: [] }.
 // Fits: the same Combine value as that Memory or one higher, and its own copy of the "Boxed:" Memory in the box.
