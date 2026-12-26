@@ -84,7 +84,7 @@ VW.setupSteps = function (save) {
       }
       if (s.stacks === "t") {
         o.threats = card.threats;
-        o.do = ["Gather these **" + card.threats.reduce(function (n, t) { return n + t[1]; }, 0) + " Threats**. If you have more copies of one, shuffle them, deal the number you need face-down and put the rest away without looking.", s.do[2], s.do[3]];
+        o.do = ["Gather these **" + card.threats.reduce(function (n, t) { return n + t[1]; }, 0) + " Threats**. If you have more copies of one, shuffle them, deal the number you need face-down and put the rest away without looking. Tick each one off in the list below.", s.do[2], s.do[3]];
       }
     }
     if (s.id === "ribbons") {

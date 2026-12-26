@@ -17,7 +17,9 @@ window.VW = window.VW || {};
   function cleanGame(g, max) {
     g = obj(g);
     return { vignette: int(g.vignette, 1, max, 1), stage: ["setup", "turn", "done"].indexOf(g.stage) >= 0 ? g.stage : "setup",
-      setup: int(g.setup, 0, 50, 0), round: int(g.round, 1, 9999, 1), phase: int(g.phase, 0, 4, 0) };
+      setup: int(g.setup, 0, 50, 0), round: int(g.round, 1, 9999, 1), phase: int(g.phase, 0, 4, 0),
+      // Threats ticked off while building the Threat deck
+      ticks: list(g.ticks).slice(0, 30).map(function (t) { return str(t, 40); }).filter(Boolean) };
   }
   function cleanSave(s, isUndo) {
     s = obj(s);

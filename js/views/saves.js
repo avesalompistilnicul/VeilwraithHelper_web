@@ -193,7 +193,7 @@
     if (s.ribbons) { s.post = { v: g.vignette, result: "lost", step: 0 }; nextGame(g, g.vignette); } else { s.status = "lost"; g.stage = "done"; }
     finish(s, before, el);
   };
-  function nextGame(g, v) { g.vignette = v; g.stage = "setup"; g.setup = 0; g.round = 1; g.phase = 0; }
+  function nextGame(g, v) { g.vignette = v; g.stage = "setup"; g.setup = 0; g.round = 1; g.phase = 0; g.ticks = []; }
   function finish(s, before, el) { s.undo = before; VW.save(); VW.closeModal(); VW.go(s.post && el.dataset.post ? "post" : "campaign"); window.scrollTo(0, 0); }
 
   function finishSingle(s, result) { s.result = result; s.game.stage = "done"; VW.save(); VW.render(); window.scrollTo(0, 0); }

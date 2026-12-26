@@ -50,7 +50,9 @@
   VW.stepHtml = function (s, i, n, extra) {
     return '<article class="paper step"><p class="count">Step ' + (i + 1) + " of " + n + "</p><h2>" + VW.esc(s.title) + "</h2>" + (s.verse ? '<p class="verse">' + s.verse.map(VW.esc).join("<br>") + "</p>" : "") + art(s) +
       '<ol class="howto">' + s.do.map(function (x) { return "<li>" + VW.fmt(x) + "</li>"; }).join("") + "</ol>" +
-      (s.threats ? '<ul class="threats">' + s.threats.map(function (t) { return "<li><b>" + t[1] + "</b> " + VW.esc(t[0]) + "</li>"; }).join("") + "</ul>" : "") +
+      (s.threats ? '<ul class="threats ticks">' + s.threats.map(function (t) {
+        return '<li><label><input type="checkbox" data-change="tickThreat" value="' + VW.esc(t[0]) + '"' + ((VW.game().ticks || []).indexOf(t[0]) >= 0 ? " checked" : "") + "><b>" + t[1] + "</b> <span>" + VW.esc(t[0]) + "</span></label></li>";
+      }).join("") + "</ul>" : "") +
       (s.ability ? '<p class="ability">' + VW.abilityHtml(s.ability) + "</p>" : "") +
       (s.upgraded && s.upgraded.some(Boolean) ? VW.upgradeNote("actions") : "") + (s.tokens && s.tokens.some(Boolean) ? VW.upgradeNote("tokens") : "") +
       (s.changes ? changes(s.changes) : "") +
@@ -67,12 +69,28 @@
     var end = g.stage === "turn" ? '<a class="btn solid" href="#turn">Back to round ' + g.round + "</a>" : '<button class="btn solid" data-act="startGame">Start round 1</button>';
     return '<div class="page-head"><h1>Setup</h1><button class="btn small" data-act="tableLayout">Table layout</button></div>' + VW.playing() +
       (save && save.post ? '<p class="inforce">You haven\u2019t finished the post-game setup for ' + VW.esc(VW.vignetteName(save.post.v)) + '. <a href="#post">Open it</a></p>' : "") +
+      (g.stage !== "turn" && !last ? '<div class="skip"><button class="link" data-act="skipSetup">Skip setup</button></div>' : "") +
       VW.stepDots(steps, i, "setupStep") + VW.stepHtml(steps[i], i, n, save && VW.recordHtml(save, steps[i].record, 0)) +
       '<div class="pager">' + (i ? '<button class="btn" data-act="setupStep" data-i="' + (i - 1) + '">Back</button>' : "<span></span>") +
       (last ? end : '<button class="btn solid" data-act="setupStep" data-i="' + (i + 1) + '">Next</button>') + "</div>";
   };
   VW.actions.setupStep = function (el) { VW.game().setup = Number(el.dataset.i); VW.save(); VW.render(); window.scrollTo(0, 0); };
-  VW.actions.startGame = function () { var g = VW.game(), s = VW.current(); if (s) s.post = null; g.stage = "turn"; g.setup = 0; g.round = 1; g.phase = 0; VW.save(); VW.go("turn"); };
+  VW.actions.tickThreat = function (el) {
+    var g = VW.game();
+    g.ticks = (g.ticks || []).filter(function (t) { return t !== el.value; });
+    if (el.checked) g.ticks.push(el.value);
+    VW.save();
+  };
+  // Straight to round 1. The steps stay readable in the Setup tab during the game.
+  VW.actions.skipSetup = function () {
+    var s = VW.current();
+    if (!s || !s.post) return VW.actions.startGame();
+    VW.openModal(function () {
+      return VW.modalHead("Skip setup?") + "<p>You haven\u2019t finished the post-game setup for " + VW.esc(VW.vignetteName(s.post.v)) + ". Once round 1 starts, you can\u2019t write down its upgrades any more.</p>" +
+        '<div class="modal-foot"><button class="btn ink" data-act="startGame">Skip both</button><a class="btn ink solid" href="#post">Post-game setup</a></div>';
+    });
+  };
+  VW.actions.startGame = function () { var g = VW.game(), s = VW.current(); if (s) s.post = null; g.stage = "turn"; g.setup = 0; g.round = 1; g.phase = 0; g.ticks = []; VW.save(); VW.go("turn"); };
   VW.actions.tableLayout = function () {
     VW.openModal(function () {
       return VW.modalHead("Table layout") + '<div class="table-wrap"><img src="assets/art/table.webp" alt="Table layout from the rulebook: Threat deck and Vignette on the left, Threats in the middle, Keys on the right, Actions below"></div>' +
