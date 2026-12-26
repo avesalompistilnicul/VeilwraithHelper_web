@@ -106,25 +106,44 @@
   VW.actions.doDelete = function (el) { VW.deleteSave(el.dataset.id); VW.closeModal(); VW.go(VW.route().name === "campaign" ? "campaign" : "home"); };
 
   // ------------------------------------------------------------------ end of a game
-  // Memory pickers: what is in the deck now, and the upgrades known by name (others can be typed).
-  VW.memOut = function (s) {
-    return '<label class="field">Back to the box<select id="f-out"><option value="">Nothing</option>' + VW.deck(s).map(function (c) {
+  // Memory pickers: what is in the deck now, and the upgrades still in the box. The ones that fit come first.
+  VW.memPick = function (s) {
+    return '<div class="two picks"><label class="field">Back to the box<select id="f-out" data-change="memOut"><option value="">Nothing</option>' + VW.deck(s).map(function (c) {
       return '<option value="' + esc(c.name) + '">' + esc(c.name) + (c.n > 1 ? " (" + c.n + " in the deck)" : "") + "</option>";
-    }).join("") + "</select></label>";
+    }).join("") + '</select></label><label class="field">Upgrade added<select id="f-in" data-change="memIn">' + inOptions(s, "") + '</select></label></div><p class="ability" id="f-info" hidden></p>';
   };
-  VW.memIn = function () {
-    return '<label class="field">Upgrade added<input id="f-in" type="text" maxlength="60" list="mems" autocomplete="off" placeholder="Memory of\u2026"></label><datalist id="mems">' +
-      VW.UPGRADES.map(function (m) { return '<option value="' + m + '">'; }).join("") + "</datalist>";
+  function inOptions(s, out) {
+    var u = VW.upgradesFor(s, out);
+    function group(label, cards) {
+      return cards.length ? '<optgroup label="' + esc(label) + '">' + cards.map(function (c) { return '<option value="' + c.name + '">' + c.name + " (Combine " + c.combine + ")</option>"; }).join("") + "</optgroup>" : "";
+    }
+    return '<option value="">Nothing</option>' + group("Fits " + out, u.fits) + group(u.fits.length ? "Other upgrades" : "Upgrades", u.other);
+  }
+  VW.actions.memOut = function (el) {
+    var i = document.getElementById("f-in"), was = i.value;
+    i.innerHTML = inOptions(VW.shownCampaign(), el.value);
+    i.value = was;
+    if (i.selectedIndex < 0) i.value = "";
+    VW.actions.memIn(i);
   };
+  VW.actions.memIn = function (el) {
+    var c = el.value && VW.memCard(el.value), p = document.getElementById("f-info");
+    p.hidden = !c;
+    p.innerHTML = c ? VW.fmt(c.text) + boxedNote(c) : "";
+  };
+  function boxedNote(c) { return c.boxed ? " <em>Boxed: " + c.boxed + ".</em>" : ""; }
+  function deckList(cards) {
+    return '<ul class="deck">' + cards.map(function (c) {
+      return "<li>" + (c.n ? "<b>" + c.n + "</b>" : "") + "<span>" + esc(c.name) + (c.text ? "<small>" + VW.fmt(c.text) + boxedNote(c) + "</small>" : "") + "</span>" + (c.combine ? '<i aria-label="Combine value ' + c.combine + '">' + VW.icon("combine") + " " + c.combine + "</i>" : "") + "</li>";
+    }).join("") + '</ul><div class="modal-foot"><button class="btn ink solid" data-act="closeModal">Close</button></div>';
+  }
   // Every card in the Memory deck, with what it does.
   VW.actions.showDeck = function () {
     var s = VW.route().name === "campaign" ? VW.shownCampaign() : VW.current(), camp = s && s.type === "campaign" ? s : null, cards = VW.deck(camp);
-    VW.openModal(function () {
-      return VW.modalHead(camp ? "Your Memory deck" : "Basic Memories", cards.reduce(function (n, c) { return n + c.n; }, 0) + " cards") +
-        '<ul class="deck">' + cards.map(function (c) {
-          return "<li><b>" + c.n + "</b><span>" + esc(c.name) + (c.text ? "<small>" + VW.fmt(c.text) + "</small>" : "") + "</span>" + (c.combine ? '<i aria-label="Combine value ' + c.combine + '">' + VW.icon("combine") + " " + c.combine + "</i>" : "") + "</li>";
-        }).join("") + '</ul><div class="modal-foot"><button class="btn ink solid" data-act="closeModal">Close</button></div>';
-    });
+    VW.openModal(function () { return VW.modalHead(camp ? "Your Memory deck" : "Basic Memories", cards.reduce(function (n, c) { return n + c.n; }, 0) + " cards") + deckList(cards); });
+  };
+  VW.actions.showUpgrades = function () {
+    VW.openModal(function () { return VW.modalHead("Memory Upgrades", "2 copies of each in the game") + deckList(VW.UPGRADES); });
   };
 
   function box(id, label, small, off) { return '<label class="check' + (off ? " off" : "") + '"><input type="checkbox" id="' + id + '"' + (off ? " disabled" : "") + "><span>" + label + (small ? "<small>" + small + "</small>" : "") + "</span></label>"; }

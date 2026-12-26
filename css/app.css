@@ -251,3 +251,4 @@ textarea { background: var(--veil); color: var(--silver); border-color: var(--mi
 .inforce { border: 1px solid var(--line); background: rgba(12,11,12,.7); padding: 10px 14px; line-height: 1.3; } .inforce span { white-space: nowrap; margin-left: 6px; }
 .deck { list-style: none; margin: 0; padding: 0; } .deck li { display: flex; align-items: center; gap: 14px; padding: 9px 0; border-bottom: 1px solid #bdb9bb; line-height: 1.2; overflow-wrap: anywhere; }
 .deck b { min-width: 18px; font-size: 23px; } .deck span { flex: 1; } .deck small { display: block; font-size: 18px; margin-top: 2px; } .deck i { white-space: nowrap; font-style: normal; }
+@media (max-width: 560px) { .two.picks { grid-template-columns: 1fr; } }

@@ -7,7 +7,7 @@
     (x.record || []).forEach(function (r) {
       if (r === "swaps") {
         var from = s.undo ? Math.min(s.undo.swaps.length, s.swaps.length) : s.swaps.length, mine = s.swaps.slice(from);
-        rec += (mine.length ? VW.swapList(mine, true, from) : "") + '<div class="btn-row"><button class="btn ink" data-act="addSwap">' + (mine.length ? "Write down another" : "Write down the upgrade") + "</button></div>";
+        rec += (mine.length ? VW.swapList(mine, true, from) : "") + '<div class="btn-row"><button class="btn ink" data-act="addSwap">' + (mine.length ? "Write down another" : "Write down the upgrade") + '</button><button class="btn ink" data-act="showUpgrades">See the upgrades</button></div>';
       } else rec += VW.campControls[r](s);
     });
     return '<div class="page-head"><h1>Post-game</h1><button class="btn small" data-act="postSkip">Skip</button></div>' +
