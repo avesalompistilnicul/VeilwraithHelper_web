@@ -1,0 +1,35 @@
+// General setup guide: the steps shared by every Vignette, in rulebook order (page 6).
+// do: things to do at the table. more: pop-ups from howto.js. rules: ids from rules.js.
+window.VW = window.VW || {};
+
+VW.SETUP = [
+  { title: "Actions and their numbers", art: ["card-explore", "card-fight", "card-influence"], nums: true,
+    do: ["Lay the Action Power Tokens in a row in front of you: 1, 2, 3 from left to right.", "Put **Explore** {explore} under the 1, **Fight** {fight} under the 2 and **Influence** {influence} under the 3."],
+    tip: "The Actions start in alphabetical order. Use the Basic sides, unless you have upgraded them in this Campaign.",
+    more: ["setup-variants"], rules: ["setup-actions"] },
+  { title: "Spirit Dial", art: ["spirit-dial"],
+    do: ["Set the dial to **20** and put it in your Play Area."], rules: ["spirit-limit"] },
+  { title: "Power Tokens", art: ["power-token"],
+    do: ["Put the Power Tokens within reach, outside your Play Area."], rules: ["token-limit"] },
+  { title: "Memory deck", art: ["card-memory"],
+    do: ["Take the **20 Basic Memories**. If you are continuing a Campaign, take your own upgraded deck instead.", "Shuffle it and put it face-down in front of you."],
+    tip: "Don\u2019t draw a starting hand. Your first Memory comes in the first Draw Phase.", rules: ["setup-memory", "removed-return"] },
+  { title: "Vignette", art: ["card-vignette"], wide: true,
+    do: ["Take the Vignette you are going to play. In a Campaign, start with number 1 and go in order.", "Put it where you can see it. It lists the Threats at the top and the Foes at the bottom.", "Read its special ability, if it has one."],
+    tip: "The Explore {explore-up} number on the Vignette is what you need to beat the Portal at the end.", rules: ["setup-vignette-ability", "stand-alone"] },
+  { title: "Threat deck: Keys", art: ["card-key"], stacks: "k",
+    do: ["Shuffle the 5 Keys.", "Deal them face-down in a row, one each, to start **5 Stacks**. Stack 1 is on the far left."], more: ["stack-example"], rules: ["setup-stacks"] },
+  { title: "Threat deck: Foes", art: ["card-foe"], stacks: "f",
+    do: ["Find the Foes named on the Vignette.", "Put each one face-down on the Stack the Vignette names.", "If there are several copies of a Foe, shuffle them first and deal them without looking.", "Put unused Foes back in the box."], more: ["stack-example"], rules: ["setup-random"] },
+  { title: "Threat deck: Threats", art: ["card-threat"], stacks: "t",
+    do: ["Gather the Threats listed at the top of the Vignette, in the numbers shown.", "If there are more copies than you need, shuffle them and deal the right number face-down. Put the rest away without looking.", "Shuffle all these Threats together.", "Deal them face-down onto the Stacks until **every Stack has six cards**."],
+    tip: "Stacks with a Foe need fewer Threats.", more: ["stack-example"], rules: ["setup-stacks", "setup-random"] },
+  { title: "Threat deck: pile it up", stacks: "d",
+    do: ["Shuffle each Stack **separately**.", "Put Stack 4 on top of Stack 5, then 3, then 2, then 1.", "You now have one deck of 30 cards, with **Stack 1 on top**."], more: ["stack-example"], rules: ["setup-stacks"] },
+  { title: "Portal and Archfiend", art: ["card-portal", "card-archfiend"],
+    do: ["Set both cards to one side, out of play."],
+    tip: "The Portal appears when you have all 5 Keys and no Foes are left. The Archfiend joins the Threat deck when it runs out.", rules: ["setup-aside", "portal", "archfiend"] },
+  { title: "Ribbons", art: ["ribbon"],
+    do: ["Starting a new Campaign? Take **5 Ribbons**.", "Continuing one? Keep the Ribbons you have left.", "Put everything else back in the box."],
+    tip: "Playing a single Vignette outside a Campaign? You don\u2019t need Ribbons.", rules: ["after-loss", "campaign", "stand-alone"] },
+];
