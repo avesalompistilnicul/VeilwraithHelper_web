@@ -20,7 +20,7 @@
     if (!s.art) return "";
     return '<div class="step-art' + (s.wide ? " wide" : "") + '">' + s.art.map(function (a, i) {
       return '<div>' + (!s.nums ? "" : s.tokens && s.tokens[i] ? '<span class="toks num"><i class="adv">' + (i + 2) + "</i></span>" : '<img class="num" src="assets/art/token-' + (i + 1) + '.webp" alt="' + (i + 1) + '">') +
-        '<img class="' + a + '" src="assets/art/' + a + '.webp" alt="">' + (s.captions ? "<p>" + s.captions[i] + (s.upgraded[i] ? "<b>Upgraded</b>" : s.basic ? "<small>Basic</small>" : "") + "</p>" : "") + "</div>";
+        VW.artImg(a, a) + (s.captions ? "<p>" + s.captions[i] + (s.upgraded[i] ? "<b>Upgraded</b>" : s.basic ? "<small>Basic</small>" : "") + "</p>" : "") + "</div>";
     }).join("") + "</div>";
   }
 

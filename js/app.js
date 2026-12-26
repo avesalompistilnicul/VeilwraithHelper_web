@@ -43,6 +43,6 @@ VW.actions = VW.actions || {};
   document.addEventListener("click", function (ev) { dispatch(ev, "data-act"); });
   document.addEventListener("change", function (ev) { dispatch(ev, "data-change"); });
   document.addEventListener("input", function (ev) { dispatch(ev, "data-input"); });
-  window.addEventListener("hashchange", function () { VW.closeModal(); VW.render(); window.scrollTo(0, 0); });
+  window.addEventListener("hashchange", function () { VW.closeAll(); VW.render(); window.scrollTo(0, 0); });
   document.addEventListener("DOMContentLoaded", VW.render);
 })();

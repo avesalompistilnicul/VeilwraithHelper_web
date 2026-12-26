@@ -19,7 +19,7 @@ VW.postSteps = function (s) {
         o.do = [s.noRibbonRewards ? "This Campaign ignores \u201cGain 1 Ribbon\u201d rewards, so take nothing." : "Take 1 Ribbon from the box, unless you already have 5."].concat(s.noRibbonRewards || s.ribbons >= 5 ? [] : ["Tap + here to match."]);
         o.record = s.noRibbonRewards ? [] : ["ribbons"];
       } else if (/Upgrade 1 Action\./.test(reward)) {
-        o.do = ["Choose 1 Action and flip its card to the upgraded side.", "Tap the same Action here."];
+        o.do = ["Choose 1 Action and flip its card to the upgraded side.", "Tap Upgrade under the same Action here."];
         o.record = ["actions"];
       } else {
         o.do = [rule ? "Do what it says after \u201cDefeat:\u201d." : "Look for \u201cDefeat:\u201d in the special ability you played with, and do what it says. If it isn\u2019t there, go on.", "Change the same things here."];

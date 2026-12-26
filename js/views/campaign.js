@@ -58,7 +58,7 @@
     actions: function (s) {
       return '<div class="ups">' + [["explore", "Explore", "Hunt", "hunt"], ["fight", "Fight", "Assault", "assault"], ["influence", "Influence", "Charm", "charm"]].map(function (a) {
       var up = s.actions[a[0]];
-      return '<button data-act="toggleAction" data-k="' + a[0] + '" aria-pressed="' + up + '"><img src="assets/art/card-' + (up ? a[3] : a[0]) + '.webp" alt=""><span>' + (up ? a[2] : a[1]) + "<small>" + (up ? "Upgraded" : "Basic") + "</small></span></button>";
+      return '<div class="up">' + VW.artImg("card-" + (up ? a[3] : a[0])) + "<span>" + (up ? a[2] : a[1]) + "<small>" + (up ? "Upgraded" : "Basic") + '</small></span><button class="btn ink small" data-act="toggleAction" data-k="' + a[0] + '" aria-label="' + (up ? "Turn " + a[2] + " back to Basic" : "Upgrade " + a[1]) + '">' + (up ? "Undo" : "Upgrade") + "</button></div>";
     }).join("") + "</div>" + VW.upgradeNote("actions");
     },
     tokens: function (s) {
