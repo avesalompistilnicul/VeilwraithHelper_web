@@ -116,13 +116,15 @@
     var s = VW.current(), g = s && s.game;
     if (!s) return;
     if (s.type === "single") return finishSingle(s, "won");
-    var last = g.vignette === VW.total(s);
+    var last = g.vignette === VW.total(s), rule = VW.CARDS[VW.abilityOf(s, g.vignette) || g.vignette];
+    var reward = rule && /Defeat:/.test(rule.ability[1]) ? '<p class="ability">' + VW.abilityHtml(rule.ability) + "</p>" : "";
     VW.openModal(function () {
       return VW.modalHead("You escaped", VW.vignetteName(g.vignette) + ", " + VW.rounds(g.round)) +
         (last ? '<p class="what">That was the final Vignette. Save this and the Campaign is won.</p>' :
-          '<h4>1. Upgrade a Memory</h4><div class="two">' + memInput("f-out", "Back to the box") + memInput("f-in", "Upgrade added") + "</div>" + VW.memList() +
+          '<h4>1. Upgrade a Memory</h4><div class="two">' + memInput("f-out", "Back to the box") + memInput("f-in", "Upgrade added") + "</div>" +
+          (rule && rule.extraMemory ? '<p class="hint">' + VW.fmt("**" + rule.ability[0] + ":** one additional Memory") + '</p><div class="two">' + memInput("f-out2", "Back to the box") + memInput("f-in2", "Upgrade added") + "</div>" : "") + VW.memList() +
           '<p class="hint">Same Combine value, or one higher. You can leave this empty and fill it in later.</p>' +
-          "<h4>2. Rewards on the Vignette</h4>" +
+          "<h4>2. Rewards on the Vignette</h4>" + reward +
           box("f-ribbon", "Gain 1 Ribbon", s.noRibbonRewards ? "Ignored in this Campaign" : s.ribbons >= 5 ? "You already have 5" : "", s.noRibbonRewards || s.ribbons >= 5) +
           [["explore", "Explore becomes Hunt"], ["fight", "Fight becomes Assault"], ["influence", "Influence becomes Charm"]].filter(function (a) { return !s.actions[a[0]]; }).map(function (a) { return box("f-" + a[0], a[1]); }).join("") +
           [1, 2, 3].filter(function (n) { return !s.tokens[n - 1]; }).map(function (n) { return box("f-tok" + n, "Token " + n + " becomes a circled " + (n + 1)); }).join("") +
@@ -135,8 +137,11 @@
     var s = VW.current(), g = s.game, before = snapshot(s), got = [];
     function on(id) { var e = document.getElementById(id); return !!e && e.checked; }
     if (g.vignette === VW.total(s)) { s.status = "won"; g.stage = "done"; } else {
-      var o = val("f-out").trim(), i = val("f-in").trim();
-      if (o || i) { s.swaps.push({ out: o, in: i }); got.push(o && i ? o + " became " + i : i ? "added " + i : "removed " + o); }
+      ["", "2"].forEach(function (n) {
+        if (!document.getElementById("f-out" + n)) return;
+        var o = val("f-out" + n).trim(), i = val("f-in" + n).trim();
+        if (o || i) { s.swaps.push({ out: o, in: i }); got.push(o && i ? o + " became " + i : i ? "added " + i : "removed " + o); }
+      });
       if (on("f-ribbon")) { s.ribbons = Math.min(5, s.ribbons + 1); got.push("gained 1 Ribbon"); }
       [["explore", "Hunt"], ["fight", "Assault"], ["influence", "Charm"]].forEach(function (a) { if (on("f-" + a[0])) { s.actions[a[0]] = true; got.push("upgraded to " + a[1]); } });
       [1, 2, 3].forEach(function (n) { if (on("f-tok" + n)) { s.tokens[n - 1] = true; got.push("upgraded token " + n); } });
