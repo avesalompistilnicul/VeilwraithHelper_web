@@ -110,18 +110,18 @@
   // The ones that fit the Memory going back come first.
   VW.memPick = function (s) {
     return '<label class="field">Back to the box<select id="f-out" data-change="memOut"><option value="">Nothing</option>' + VW.deck(s).map(function (c) {
-      return '<option value="' + esc(c.name) + '">' + esc(c.name) + (c.n > 1 ? " (" + c.n + " in the deck)" : "") + "</option>";
+      return '<option value="' + esc(c.name) + '">' + esc(c.name) + " (" + c.n + " in the deck)" + "</option>";
     }).join("") + '</select></label><p class="hint" id="f-info" hidden></p><h4>Upgrade added</h4><p class="hint">Combine 3 or more only after you have won a Campaign.</p><div id="f-list">' + inList(s, "", "") + "</div>";
   };
   function inList(s, out, was) {
     var u = VW.upgradesFor(s, out);
-    function row(name, text, side) {
-      return '<label class="pick"><input type="radio" name="f-in" value="' + esc(name) + '"' + (name === was ? " checked" : "") + "><span>" + (name || "No upgrade") + (text ? "<small>" + text + "</small>" : "") + "</span>" + (side || "") + "</label>";
+    function row(name, text, side, left) {
+      return '<label class="pick"><input type="radio" name="f-in" value="' + esc(name) + '"' + (left === 0 ? " disabled" : name === was ? " checked" : "") + "><span>" + (name || "No upgrade") + (left === undefined ? "" : " (" + (left || "none") + " left)") + (text ? "<small>" + text + "</small>" : "") + "</span>" + (side || "") + "</label>";
     }
     function group(label, cards) {
-      return cards.length ? "<h5>" + esc(label) + "</h5>" + cards.map(function (c) { return row(c.name, VW.fmt(c.text) + boxedNote(c), combineTag(c)); }).join("") : "";
+      return cards.length ? "<h5>" + esc(label) + "</h5>" + cards.map(function (c) { return row(c.name, VW.fmt(c.text) + boxedNote(c), combineTag(c), c.left); }).join("") : "";
     }
-    return row("", "") + group("Fits " + out, u.fits) + group(u.fits.length ? "Other upgrades" : "All upgrades", u.other);
+    return row("", "") + group("Fits " + out, u.fits) + group(u.fits.length ? "Other upgrades" : "All upgrades", u.other) + group("Both copies are in your deck", u.none);
   }
   VW.pickedIn = function () { var r = document.querySelector('[name="f-in"]:checked'); return r ? r.value : ""; };
   VW.actions.memOut = function (el) {

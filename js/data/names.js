@@ -63,13 +63,15 @@ VW.deckChanges = function (s) {
   });
   return r;
 };
-// The upgrades still in the box, once the Memory called out has gone back to it: { fits: [], other: [] }.
+// The upgrades still in the box, once the Memory called out has gone back to it: { fits: [], other: [], none: [] },
+// each with left: how many of the 2 copies you can still take.
 // Fits: the same Combine value as that Memory or one higher, and its own copy of the "Boxed:" Memory in the box.
 VW.upgradesFor = function (s, out) {
-  var deck = VW.deck({ swaps: s.swaps.concat(out ? [{ out: out, in: "" }] : []) }), from = out && VW.memCard(out), r = { fits: [], other: [] };
+  var deck = VW.deck({ swaps: s.swaps.concat(out ? [{ out: out, in: "" }] : []) }), from = out && VW.memCard(out), r = { fits: [], other: [], none: [] };
   function n(name) { var c = deck.find(function (x) { return sameName(x.name, name); }); return c ? c.n : 0; }
   VW.UPGRADES.forEach(function (c) {
-    if (n(c.name) >= 2) return;
+    c = Object.assign({}, c, { left: Math.max(0, 2 - n(c.name)) });
+    if (!c.left) return r.none.push(c);
     // every copy of Boxed upgrade needs a boxed copy; an upgrade only counts as boxed if it was in the deck before
     var gone = c.boxed ? s.swaps.concat([{ out: out }]).filter(function (x) { return x.out && sameName(x.out, c.boxed); }).length : 0;
     var ok = from && (c.combine === from.combine || c.combine === from.combine + 1) && (!c.boxed || gone > n(c.name));
